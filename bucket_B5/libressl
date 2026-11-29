@@ -42,6 +42,7 @@ CONFIGURE_ARGS=		--enable-nc
 			--disable-asm
 			--with-openssldir={{PREFIX}}/etc/libressl
 			--build={{CONFIGURE_TARGET}}
+			--with-pic
 
 INSTALL_TARGET=		install-strip
 INSTALL_REQ_TOOLCHAIN=	yes
@@ -53,32 +54,16 @@ PLIST_SUB=		CRY_SOMAJOR=57
 			NAMEBASE=libressl
 
 post-install:
-	# install our PIC libraries
-	${INSTALL_DATA} \
-		${BUILD_WRKSRC}/libcrypto_pic.a \
-		${BUILD_WRKSRC}/libssl_pic.a \
-		${BUILD_WRKSRC}/libtls_pic.a \
-		${STAGEDIR}${PREFIX}/libressl/lib/
+	# No longer necessary to build on our PIC libraries.
+	# Just rename the standard static libaries.
+	cd ${STAGEDIR}${PREFIX}/libressl/lib && \
+		${CP} libcrypto.a libcrypto_pic.a && \
+		${CP} libssl.a libssl_pic.a && \
+		${CP} libtls.a libtls_pic.a
 	# Handle man pages
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/man.d
 	${ECHO_CMD} "MANPATH ${PREFIX}/libressl/share/man" \
 		>> ${STAGEDIR}${PREFIX}/etc/man.d/libressl.conf
-
-post-build:
-	# assemble PIC libraries
-	cd ${BUILD_WRKSRC} &&\
-		${AR} -crsv libcrypto_pic.a \
-		crypto/.libs/*.o \
-		crypto/*/.libs/*.o \
-		&& ranlib libcrypto_pic.a
-	cd ${BUILD_WRKSRC} &&\
-		${AR} -crsv libssl_pic.a \
-		ssl/.libs/*.o \
-		&& ranlib libssl_pic.a
-	cd ${BUILD_WRKSRC} &&\
-		${AR} -crsv libtls_pic.a \
-		tls/.libs/*.o \
-		&& ranlib libtls_pic.a
 
 post-configure:
 	# fix libtool for libtls.la
