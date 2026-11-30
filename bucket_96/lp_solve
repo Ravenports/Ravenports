@@ -2,6 +2,7 @@
 
 NAMEBASE=		lp_solve
 VERSION=		5.5.2.14
+REVISION=		2
 KEYWORDS=		math
 VARIANTS=		std
 SDESC[std]=		Linear Programming Solver
@@ -13,15 +14,18 @@ SITES[main]=		https://github.com/lp-solve/lp_solve/releases/download/5.5.2.14/
 DISTFILE[1]=		lp_solve_5.5.2.14_source.tar.gz:main
 DISTFILE[2]=		lp_solve_5.5.2.14_bfp_LUSOL_source.tar.gz:main
 DF_INDEX=		1 2
-SPKGS[std]=		single
+SPKGS[std]=		set
+			primary
+			dev
+			tools
 
 OPTIONS_AVAILABLE=	none
 OPTIONS_STANDARD=	none
 
 DISTNAME=		lp_solve
 
-LICENSE=		LGPL21:single
-LICENSE_TERMS=		single:{{WRKDIR}}/TERMS
+LICENSE=		LGPL21:primary
+LICENSE_TERMS=		primary:{{WRKDIR}}/TERMS
 LICENSE_FILE=		LGPL21:stock
 LICENSE_AWK=		TERMS:"Release notes"
 LICENSE_SOURCE=		TERMS:{{WRKSRC}}/lp_lib.h
@@ -49,18 +53,22 @@ do-install:
 		${STAGEDIR}${PREFIX}/bin
 	${INSTALL_DATA} ${WRKSRC}/lpsolve55/bin/ux64/liblpsolve55.a \
 		${STAGEDIR}${PREFIX}/lib
-	${INSTALL_LIB} ${WRKSRC}/lpsolve55/bin/ux64/liblpsolve55.so \
+	${INSTALL_LIB} ${WRKSRC}/lpsolve55/bin/ux64/liblpsolve55.so.1 \
 		${STAGEDIR}${PREFIX}/lib
-	${LN} -sf liblpsolve55.so ${STAGEDIR}${PREFIX}/lib/liblpsolve55.so.1
+	${LN} -sf liblpsolve55.so.1 ${STAGEDIR}${PREFIX}/lib/liblpsolve55.so
 	${MKDIR} ${STAGEDIR}${PREFIX}/include/lpsolve
 .for i in declare.h fortify.h ini.h lp_*.h lpkit.h lpsolve.h ufortify.h yacc_read.h
 	${INSTALL_DATA} ${WRKSRC}/${i} ${STAGEDIR}${PREFIX}/include/lpsolve
 .endfor
 
-[FILE:172:descriptions/desc.single]
+[FILE:172:descriptions/desc.primary]
 This is the lp_solve, A free linear programming solver that can process
 standard MPL format, LP format or be accessed directly from your code
 via API calls from a library.
+
+
+[FILE:46:descriptions/desc.tools]
+This subpackage contains the lp_solve program
 
 
 [FILE:230:distinfo]
@@ -68,8 +76,11 @@ a4bbdc881128bdbe920a38e134c9add5db47f9aa814a0a018ba940b0f3c278c3       565652 lp
 28ec5c39e87f934d5f57d4a7f6ce22745cd359319191be2638c5490141a08fdf       106499 lp_solve_5.5.2.14_bfp_LUSOL_source.tar.gz
 
 
-[FILE:428:manifests/plist.single]
-bin/lp_solve
+[FILE:22:manifests/plist.primary]
+lib/liblpsolve55.so.1
+
+
+[FILE:396:manifests/plist.dev]
 include/lpsolve/
  declare.h
  fortify.h
@@ -103,7 +114,24 @@ include/lpsolve/
 lib/
  liblpsolve55.a
  liblpsolve55.so
- liblpsolve55.so.1
+
+
+[FILE:13:manifests/plist.tools]
+bin/lp_solve
+
+
+[FILE:691:patches/patch-lpsolve55_ccc]
+--- lpsolve55/ccc.orig	2023-06-27 19:55:14 UTC
++++ lpsolve55/ccc
+@@ -48,7 +48,7 @@ ranlib bin/$PLATFORM/liblpsolve55.a
+ if [ "$so" != "" ]
+ then
+   $c -fpic -s -c -I.. -I../shared -I../bfp -I../bfp/bfp_LUSOL -I../bfp/bfp_LUSOL/LUSOL -I../colamd -I. $opts $NOISNAN -DYY_NEVER_INTERACTIVE -DPARSER_LP -DINVERSE_ACTIVE=INVERSE_LUSOL -DRoleIsExternalInvEngine $src
+-  $c -shared -Wl,-Bsymbolic -Wl,-soname,liblpsolve55.so -o bin/$PLATFORM/liblpsolve55.so `echo $src|sed s/[.]c/.o/g|sed 's/[^ ]*\///g'` -lc -lm -ldl
++  $c -shared -Wl,-Bsymbolic -Wl,-soname,liblpsolve55.so.1 -o bin/$PLATFORM/liblpsolve55.so.1 `echo $src|sed s/[.]c/.o/g|sed 's/[^ ]*\///g'` -lc -lm -ldl
+ fi
+ 
+ rm *.o 2>/dev/null
 
 
 [FILE:595:patches/patch-shared_commonlib.c]
