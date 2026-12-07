@@ -2,6 +2,7 @@
 
 NAMEBASE=		file
 VERSION=		5.48
+REVISION=		1
 KEYWORDS=		sysutils
 VARIANTS=		std ravensys
 SDESC[ravensys]=	Static file type utility based at /usr
@@ -40,6 +41,7 @@ CONFIGURE_ARGS=		--enable-fsect-man5
 			--enable-static
 
 MAKE_ENV=		INSTALL_STRIP_FLAG="{{STRIP}}"
+SINGLE_JOB=		yes
 
 INSTALL_TARGET=		install-strip
 
@@ -48,6 +50,8 @@ INSTALL_TARGET=		install-strip
 [RAVENSYS].CONFIGURE_ARGS_ON=		--enable-shared=no
 					--datarootdir=/usr/share
 [RAVENSYS].USES_OFF=			zlib
+					bz2
+					xz
 [RAVENSYS].USES_ON=			zlib:build
 
 post-patch:
@@ -96,17 +100,4 @@ lib/pkgconfig/libmagic.pc
 share/man/man1/file.1
 share/man/man3/libmagic.3
 share/man/man5/magic.5
-
-
-[FILE:200:dragonfly/patch-src_file.h]
---- src/file.h.orig	2022-12-26 18:00:48 UTC
-+++ src/file.h
-@@ -90,6 +90,7 @@
- #include <stdarg.h>
- #include <locale.h>
- #if defined(HAVE_XLOCALE_H)
-+#include <wchar.h>
- #include <xlocale.h>
- #endif
- 
 

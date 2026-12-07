@@ -61,15 +61,19 @@ bin/mg
 share/man/man1/mg.1
 
 
-[FILE:1422:patches/patch-CMakeLists.txt]
+[FILE:1525:patches/patch-CMakeLists.txt]
 --- CMakeLists.txt.orig	2026-07-19 15:45:19 UTC
 +++ CMakeLists.txt
-@@ -9,13 +9,24 @@ set (MG_SRC autoexec.c basic.c bell.c bu
+@@ -9,13 +9,28 @@ set (MG_SRC autoexec.c basic.c bell.c bu
  	cmode.c cscope.c dired.c grep.c tags.c interpreter.c
  )
  
 +if(CMAKE_SYSTEM_NAME MATCHES "SunOS")
 +  list(APPEND MG_SRC openpty.c)
++endif()
++
++if(CMAKE_SYSTEM_NAME MATCHES "FreeBSD|MidnightBSD")
++  list(APPEND MG_SRC recallocarray.c)
 +endif()
 +
  add_executable (mg ${MG_SRC})
@@ -90,7 +94,7 @@ share/man/man1/mg.1
  
  if(CMAKE_SYSTEM_NAME MATCHES "Linux")
    pkg_check_modules (BSD REQUIRED libbsd-overlay)
-@@ -23,7 +34,7 @@ if(CMAKE_SYSTEM_NAME MATCHES "Linux")
+@@ -23,7 +38,7 @@ if(CMAKE_SYSTEM_NAME MATCHES "Linux")
    add_definitions(-DHAVE_PTY_H)
    string (REPLACE ";" " " LIBBSD_FLAGS "${BSD_CFLAGS}")
    target_link_libraries (mg ${BSD_LIBRARIES})

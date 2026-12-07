@@ -61,7 +61,10 @@ and a single header.
 bc599d295792fe515778f19ce86a49760b0ea5fc114e5258245d470609632bbf       453539 hidapi-0.16.0.tar.gz
 
 
-[FILE:248:manifests/plist.primary]
+[FILE:337:manifests/plist.primary]
+%%ONLY-FREEBSD%%lib/
+ libhidapi-hidraw.so.%%SOMAJOR%%
+ libhidapi-hidraw.so.%%SOVERSION%%
 %%ONLY-LINUX%%lib/
  libhidapi-hidraw.so.%%SOMAJOR%%
  libhidapi-hidraw.so.%%SOVERSION%%
@@ -73,7 +76,9 @@ lib/
  libhidapi-libusb.so.%%SOVERSION%%
 
 
-[FILE:389:manifests/plist.dev]
+[FILE:476:manifests/plist.dev]
+%%ONLY-FREEBSD%%lib/libhidapi-hidraw.so
+%%ONLY-FREEBSD%%lib/pkgconfig/hidapi-hidraw.pc
 %%ONLY-LINUX%%lib/libhidapi-hidraw.so
 %%ONLY-LINUX%%lib/pkgconfig/hidapi-hidraw.pc
 %%ONLY-NETBSD%%lib/libhidapi-netbsd.so
@@ -90,4 +95,21 @@ lib/cmake/hidapi/
 lib/pkgconfig/
  hidapi-libusb.pc
  hidapi.pc
+
+
+[FILE:617:patches/patch-src_CMakeLists.txt]
+--- src/CMakeLists.txt.orig	2026-11-15 21:12:48 UTC
++++ src/CMakeLists.txt
+@@ -96,11 +96,7 @@ function(hidapi_configure_pc PC_IN_FILE)
+     set(PC_FILE "${CMAKE_CURRENT_BINARY_DIR}/pc/${PC_IN_FILENAME}.pc")
+     configure_file("${PC_IN_FILE}" "${PC_FILE}" @ONLY)
+     if(HIDAPI_INSTALL_TARGETS)
+-        if(CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
+-            set(HIDAPI_PC_INSTALL_DIR "libdata/pkgconfig")
+-        else()
+             set(HIDAPI_PC_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+-        endif()
+         install(FILES "${PC_FILE}" DESTINATION "${HIDAPI_PC_INSTALL_DIR}")
+     endif()
+ endfunction()
 
