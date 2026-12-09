@@ -1133,7 +1133,7 @@ Fix build on NetBSD 10 (and 11)
      EXPECT_EQ("2147485547-12-31T23:59:59+00:00",
 
 
-[FILE:126196:patches/patch-third__party_angle-freebsd]
+[FILE:126329:patches/patch-third__party_angle-freebsd]
 commit f2ceb571eb7ac6ed7f4a8b0acf424744596d797b
 Author: Christoph Moench-Tegeder <cmt@FreeBSD.org>
 
@@ -1149,7 +1149,7 @@ index dfbb5e25b873..6053f94a2a2f 100644
          "/third_party/angle/src/common/system_utils_posix.cpp"
      ]
  
-+if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly"):
++if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly", "NetBSD"):
 +
 +    DEFINES["ANGLE_USE_VULKAN_DISPLAY"] = True
 +    DEFINES["ANGLE_VULKAN_DISPLAY_MODE_HEADLESS"] = True
@@ -2054,7 +2054,7 @@ index 73779f2835a9..ac4dec1f2855 100644
          script="/python/mozbuild/mozbuild/action/file_generate_wrapper.py",
      )
  
-+if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly"):
++if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly", "NetBSD"):
 +
 +    GeneratedFile(
 +        "/third_party/angle/gen/ANGLEShaderProgramVersion.h.rsp",
@@ -2952,7 +2952,7 @@ new file mode 100644
 index 000000000000..1b90b203cc7a
 --- /dev/null
 +++ third_party/angle/src/common/system_utils_freebsd.cpp
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,50 @@
 +//
 +// Copyright 2015 The ANGLE Project Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
@@ -2996,7 +2996,11 @@ index 000000000000..1b90b203cc7a
 +
 +void SetCurrentThreadName(const char *name)
 +{
++#if defined(__NetBSD__)
++    pthread_setname_np(pthread_self(), "%s", const_cast<char *>(name));
++#else
 +    pthread_setname_np(pthread_self(), name);
++#endif
 +}
 +}  // namespace angle
 

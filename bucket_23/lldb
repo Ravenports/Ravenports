@@ -889,7 +889,7 @@ lib/liblldb.so
 
 
 [FILE:543:patches/patch-cmake_modules_LLDBConfig.cmake]
---- cmake/modules/LLDBConfig.cmake.orig	2026-11-16 12:46:15 UTC
+--- cmake/modules/LLDBConfig.cmake.orig	2026-11-30 20:42:02 UTC
 +++ cmake/modules/LLDBConfig.cmake
 @@ -398,7 +398,7 @@ endif()
  
@@ -903,7 +903,7 @@ lib/liblldb.so
 
 
 [FILE:496:patches/patch-include_lldb_Host_HostInfo.h]
---- include/lldb/Host/HostInfo.h.orig	2026-11-16 12:46:15 UTC
+--- include/lldb/Host/HostInfo.h.orig	2026-11-30 20:42:02 UTC
 +++ include/lldb/Host/HostInfo.h
 @@ -46,6 +46,9 @@
  #elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__)
@@ -918,7 +918,7 @@ lib/liblldb.so
 
 
 [FILE:306:patches/patch-include_lldb_Host_SocketAddress.h]
---- include/lldb/Host/SocketAddress.h.orig	2026-11-16 12:46:15 UTC
+--- include/lldb/Host/SocketAddress.h.orig	2026-11-30 20:42:02 UTC
 +++ include/lldb/Host/SocketAddress.h
 @@ -22,7 +22,7 @@ typedef ADDRESS_FAMILY sa_family_t;
  #include <sys/socket.h>
@@ -931,10 +931,10 @@ lib/liblldb.so
  
 
 
-[FILE:667:patches/patch-source_Host_CMakeLists.txt]
---- source/Host/CMakeLists.txt.orig	2026-11-16 12:46:15 UTC
+[FILE:926:patches/patch-source_Host_CMakeLists.txt]
+--- source/Host/CMakeLists.txt.orig	2026-11-30 20:42:02 UTC
 +++ source/Host/CMakeLists.txt
-@@ -155,12 +155,18 @@ else()
+@@ -155,17 +155,28 @@ else()
          android/HostInfoAndroid.cpp
          )
      endif()
@@ -954,10 +954,34 @@ lib/liblldb.so
    elseif (CMAKE_SYSTEM_NAME MATCHES "NetBSD")
      add_host_subdirectory(netbsd
        netbsd/HostNetBSD.cpp
+       netbsd/HostInfoNetBSD.cpp
+       )
++    if (LLDB_ENABLE_PYTHON)
++      add_host_subdirectory(linux
++        linux/PythonRuntimeLoaderLinux.cpp
++        )
++    endif()
+ 
+   elseif (CMAKE_SYSTEM_NAME MATCHES "OpenBSD")
+     add_host_subdirectory(openbsd
+
+
+[FILE:565:patches/patch-source_Host_netbsd_HostNetBSD.cpp]
+--- source/Host/netbsd/HostNetBSD.cpp.orig	2026-11-30 20:42:02 UTC
++++ source/Host/netbsd/HostNetBSD.cpp
+@@ -69,7 +69,7 @@ static bool GetNetBSDProcessArgs(const P
+                                            FileSpec::Style::native);
+ 
+   if (!(match_info_ptr == NULL ||
+-        NameMatches(process_info.GetExecutableFile().GetFilename().GetCString(),
++        NameMatches(process_info.GetExecutableFile().GetFilename(),
+                     match_info_ptr->GetNameMatchType(),
+                     match_info_ptr->GetProcessInfo().GetName())))
+     return false;
 
 
 [FILE:439:patches/patch-source_Host_posix_HostThreadPosix.cpp]
---- source/Host/posix/HostThreadPosix.cpp.orig	2026-11-16 12:46:15 UTC
+--- source/Host/posix/HostThreadPosix.cpp.orig	2026-11-30 20:42:02 UTC
 +++ source/Host/posix/HostThreadPosix.cpp
 @@ -40,7 +40,7 @@ Status HostThreadPosix::Join(lldb::threa
  Status HostThreadPosix::Cancel() {
@@ -971,7 +995,7 @@ lib/liblldb.so
 
 
 [FILE:436:patches/patch-source_Host_posix_PipePosix.cpp]
---- source/Host/posix/PipePosix.cpp.orig	2026-11-16 12:46:15 UTC
+--- source/Host/posix/PipePosix.cpp.orig	2026-11-30 20:42:02 UTC
 +++ source/Host/posix/PipePosix.cpp
 @@ -34,6 +34,7 @@ enum PIPES { READ, WRITE }; // Constants
  // pipe2 is supported by a limited set of platforms
@@ -984,7 +1008,7 @@ lib/liblldb.so
 
 
 [FILE:341:patches/patch-source_Initialization_CMakeLists.txt]
---- source/Initialization/CMakeLists.txt.orig	2026-11-16 12:46:15 UTC
+--- source/Initialization/CMakeLists.txt.orig	2026-11-30 20:42:02 UTC
 +++ source/Initialization/CMakeLists.txt
 @@ -1,4 +1,4 @@
 -if ( CMAKE_SYSTEM_NAME MATCHES "Linux|Android|FreeBSD|NetBSD|OpenBSD" )
@@ -995,7 +1019,7 @@ lib/liblldb.so
 
 
 [FILE:689:patches/patch-source_Initialization_SystemInitializerCommon.cpp]
---- source/Initialization/SystemInitializerCommon.cpp.orig	2026-11-16 12:46:15 UTC
+--- source/Initialization/SystemInitializerCommon.cpp.orig	2026-11-30 20:42:02 UTC
 +++ source/Initialization/SystemInitializerCommon.cpp
 @@ -19,6 +19,7 @@
  #include "lldb/Version/Version.h"
@@ -1016,7 +1040,7 @@ lib/liblldb.so
 
 
 [FILE:906:patches/patch-source_Plugins_Platform_FreeBSD_PlatformFreeBSD.cpp]
---- source/Plugins/Platform/FreeBSD/PlatformFreeBSD.cpp.orig	2026-11-16 12:46:15 UTC
+--- source/Plugins/Platform/FreeBSD/PlatformFreeBSD.cpp.orig	2026-11-30 20:42:02 UTC
 +++ source/Plugins/Platform/FreeBSD/PlatformFreeBSD.cpp
 @@ -59,7 +59,7 @@ PlatformSP PlatformFreeBSD::CreateInstan
        create = true;
@@ -1039,7 +1063,7 @@ lib/liblldb.so
 
 
 [FILE:639:patches/patch-source_Plugins_Process_CMakeLists.txt]
---- source/Plugins/Process/CMakeLists.txt.orig	2026-11-16 12:46:15 UTC
+--- source/Plugins/Process/CMakeLists.txt.orig	2026-11-30 20:42:02 UTC
 +++ source/Plugins/Process/CMakeLists.txt
 @@ -6,9 +6,12 @@ set_property(DIRECTORY PROPERTY LLDB_TOL
  if (CMAKE_SYSTEM_NAME MATCHES "Linux|Android")
@@ -1058,7 +1082,7 @@ lib/liblldb.so
 
 
 [FILE:1181:patches/patch-source_Plugins_Process_NetBSD_NativeProcessNetBSD.cpp]
---- source/Plugins/Process/NetBSD/NativeProcessNetBSD.cpp.orig	2026-11-16 12:46:15 UTC
+--- source/Plugins/Process/NetBSD/NativeProcessNetBSD.cpp.orig	2026-11-30 20:42:02 UTC
 +++ source/Plugins/Process/NetBSD/NativeProcessNetBSD.cpp
 @@ -299,9 +299,9 @@ void NativeProcessNetBSD::MonitorSIGTRAP
        LLDB_LOG(log, "monitoring new thread, pid = {0}, LWP = {1}", pid,
@@ -1088,7 +1112,7 @@ lib/liblldb.so
 
 
 [FILE:553:patches/patch-source_Plugins_SymbolLocator_Default_SymbolLocatorDefault.cpp]
---- source/Plugins/SymbolLocator/Default/SymbolLocatorDefault.cpp.orig	2026-11-16 12:46:15 UTC
+--- source/Plugins/SymbolLocator/Default/SymbolLocatorDefault.cpp.orig	2026-11-30 20:42:02 UTC
 +++ source/Plugins/SymbolLocator/Default/SymbolLocatorDefault.cpp
 @@ -147,7 +147,7 @@ std::optional<FileSpec> SymbolLocatorDef
        FileSystem::Instance().Resolve(file_spec);
@@ -1102,7 +1126,7 @@ lib/liblldb.so
 
 
 [FILE:593:patches/patch-tools_lldb-server_CMakeLists.txt]
---- tools/lldb-server/CMakeLists.txt.orig	2026-11-16 12:46:15 UTC
+--- tools/lldb-server/CMakeLists.txt.orig	2026-11-30 20:42:02 UTC
 +++ tools/lldb-server/CMakeLists.txt
 @@ -16,10 +16,14 @@ if(CMAKE_SYSTEM_NAME MATCHES "AIX")
      list(APPEND LLDB_PLUGINS lldbPluginProcessAIX)
@@ -1123,7 +1147,7 @@ lib/liblldb.so
 
 
 [FILE:919:patches/patch-tools_lldb-server_lldb-gdbserver.cpp]
---- tools/lldb-server/lldb-gdbserver.cpp.orig	2026-11-16 12:46:15 UTC
+--- tools/lldb-server/lldb-gdbserver.cpp.orig	2026-11-30 20:42:02 UTC
 +++ tools/lldb-server/lldb-gdbserver.cpp
 @@ -46,6 +46,8 @@
  #include "Plugins/Process/Linux/NativeProcessLinux.h"
@@ -1146,7 +1170,7 @@ lib/liblldb.so
 
 
 [FILE:479:patches/patch-unittests_Process_Utility_CMakeLists.txt]
---- unittests/Process/Utility/CMakeLists.txt.orig	2026-11-16 12:46:15 UTC
+--- unittests/Process/Utility/CMakeLists.txt.orig	2026-11-30 20:42:02 UTC
 +++ unittests/Process/Utility/CMakeLists.txt
 @@ -4,7 +4,7 @@ set(NETBSD_SOURCES
    RegisterContextNetBSDTest_i386.cpp

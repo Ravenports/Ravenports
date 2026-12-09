@@ -61,7 +61,7 @@ bin/mg
 share/man/man1/mg.1
 
 
-[FILE:1525:patches/patch-CMakeLists.txt]
+[FILE:1532:patches/patch-CMakeLists.txt]
 --- CMakeLists.txt.orig	2026-07-19 15:45:19 UTC
 +++ CMakeLists.txt
 @@ -9,13 +9,28 @@ set (MG_SRC autoexec.c basic.c bell.c bu
@@ -72,7 +72,7 @@ share/man/man1/mg.1
 +  list(APPEND MG_SRC openpty.c)
 +endif()
 +
-+if(CMAKE_SYSTEM_NAME MATCHES "FreeBSD|MidnightBSD")
++if(CMAKE_SYSTEM_NAME MATCHES "FreeBSD|MidnightBSD|NetBSD")
 +  list(APPEND MG_SRC recallocarray.c)
 +endif()
 +
@@ -105,12 +105,24 @@ share/man/man1/mg.1
  endif()
 
 
-[FILE:181:patches/patch-def.h]
+[FILE:204:patches/patch-compat.h]
+--- compat.h.orig	2026-07-19 15:45:19 UTC
++++ compat.h
+@@ -1,4 +1,4 @@
+-#ifdef __FreeBSD__
++#if defined(__FreeBSD__) || defined(__NetBSD__)
+ void *recallocarray(void *, size_t, size_t, size_t);
+ #endif
+ 
+
+
+[FILE:426:patches/patch-def.h]
 For bcopy on SunOS
+Remove specially callout for NetBSD
 
 --- def.h.orig	2026-07-19 15:45:19 UTC
 +++ def.h
-@@ -12,6 +12,7 @@
+@@ -12,15 +12,12 @@
  
  #include <sys/types.h>
  #include <unistd.h>
@@ -118,6 +130,15 @@ For bcopy on SunOS
  
  #include	"chrdef.h"
  
+ #include "compat.h"
+ 
+-#ifdef __NetBSD__
+-#include <bsd/stdlib.h>
+-#endif
+-
+ #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__DragonFly__)
+ #  define LOGIN_NAME_MAX _POSIX_LOGIN_NAME_MAX
+ #endif
 
 
 [FILE:909:patches/patch-fileio.c]
@@ -395,6 +416,23 @@ Implement openpty() for illumos.  Based on jclulow's patches for neovim.
 +
 +	return (0);
 +}
+
+
+[FILE:350:patches/patch-recallocarray.c]
+--- recallocarray.c.orig	2026-07-19 15:45:19 UTC
++++ recallocarray.c
+@@ -73,7 +73,11 @@ recallocarray(void *ptr, size_t oldnmemb
+        } else
+                memcpy(newptr, ptr, newsize);
+ 
++#ifdef __NetBSD__
++       explicit_memset(ptr, 0, oldsize);
++#else
+        explicit_bzero(ptr, oldsize);
++#endif
+        free(ptr);
+ 
+        return newptr;
 
 
 [FILE:2659:patches/patch-tags.c]

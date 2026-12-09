@@ -117,6 +117,7 @@ VAR_OPSYS[linux]=	QMAKE_ARGS=--disable-elf-hack
 			CONFIGURE_ENV=PKG_CONFIG_LIBDIR={{LOCALBASE}}/lib/pkgconfig
 VAR_OPSYS[netbsd]=	QMAKE_ARGS=--enable-audio-backends=sndio
 			MAKEFILE_LINE=MOZLDFLAGS=-lrt
+			MAKE_ENV=NODE_OPTIONS=--max-old-space-size=2048
 VAR_OPSYS[midnightbsd]=	MAKEFILE_LINE=CONFIGURE_TARGET=x86_64-raven-freebsd12.3
 
 post-patch:
@@ -293,6 +294,20 @@ index 87c2e16..a41f1d9 100644
  #ifdef HAS_DLL_BLOCKLIST
    DllBlocklist_Initialize(gBlocklistInitFlags);
  #endif
+
+
+[FILE:608:patches/patch-browser_extensions_newtab_content-src_components_Widgets_Clocks_ClocksHelpers.mjs]
+--- browser/extensions/newtab/content-src/components/Widgets/Clocks/ClocksHelpers.mjs.orig	2026-12-01 07:43:36 UTC
++++ browser/extensions/newtab/content-src/components/Widgets/Clocks/ClocksHelpers.mjs
+@@ -305,7 +305,7 @@ export const normalizeCityQuery = value
+     .toLowerCase()
+     // Dropped rather than spaced, so "D.C." folds to "dc" and not "d c".
+     .replace(/['\u2019.]/g, "")
+-    .replace(/[^\p{L}\p{N}+:]+/gu, " ")
++    .replace(new RegExp("[^\\p{L}\\p{N}+:]+", "gu"), " ")
+     .trim();
+   return PREFIX_EXPANSIONS.reduce(
+     (text, [pattern, expanded]) => text.replace(pattern, expanded),
 
 
 [FILE:1310:patches/patch-bug1269654]
@@ -1247,7 +1262,7 @@ Fix build on NetBSD 10 (and 11)
      EXPECT_EQ("2147485547-12-31T23:59:59+00:00",
 
 
-[FILE:125705:patches/patch-third__party_angle-freebsd]
+[FILE:125838:patches/patch-third__party_angle-freebsd]
 commit f2ceb571eb7ac6ed7f4a8b0acf424744596d797b
 Author: Christoph Moench-Tegeder <cmt@FreeBSD.org>
 
@@ -1263,7 +1278,7 @@ index dfbb5e25b873..6053f94a2a2f 100644
          "/third_party/angle/src/common/system_utils_posix.cpp"
      ]
  
-+if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly"):
++if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly", "NetBSD"):
 +
 +    DEFINES["ANGLE_USE_VULKAN_DISPLAY"] = True
 +    DEFINES["ANGLE_VULKAN_DISPLAY_MODE_HEADLESS"] = True
@@ -2163,7 +2178,7 @@ index dfbb5e25b873..6053f94a2a2f 100644
          script="/python/mozbuild/mozbuild/action/file_generate_wrapper.py",
      )
  
-+if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly"):
++if CONFIG["OS_TARGET"] in ("FreeBSD", "DragonFly", "NetBSD"):
 +
 +    GeneratedFile(
 +        "/third_party/angle/gen/ANGLEShaderProgramVersion.h.rsp",
@@ -3058,7 +3073,7 @@ index dfbb5e25b873..6053f94a2a2f 100644
      GeneratedFile(
 --- /dev/null	2026-12-05 16:06:07 UTC
 +++ third_party/angle/src/common/system_utils_freebsd.cpp
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,50 @@
 +//
 +// Copyright 2015 The ANGLE Project Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
@@ -3102,7 +3117,11 @@ index dfbb5e25b873..6053f94a2a2f 100644
 +
 +void SetCurrentThreadName(const char *name)
 +{
++#if defined(__NetBSD__)
++    pthread_setname_np(pthread_self(), "%s", const_cast<char *>(name));
++#else
 +    pthread_setname_np(pthread_self(), name);
++#endif
 +}
 +}  // namespace angle
 
@@ -3162,6 +3181,121 @@ index dfbb5e25b873..6053f94a2a2f 100644
  #include <alloca.h>
  #endif
  
+
+
+[FILE:497:patches/patch-third__party_node_node__modules_@discoveryjs_json-ext_src_stringify-stream.js]
+--- third_party/node/node_modules/@discoveryjs/json-ext/src/stringify-stream.js.orig	2026-12-01 07:43:35 UTC
++++ third_party/node/node_modules/@discoveryjs/json-ext/src/stringify-stream.js
+@@ -23,7 +23,7 @@ const hasOwnProperty = Object.prototype.
+ const wellformedStringStringify = JSON.stringify('\ud800') === '"\\ud800"'
+     ? JSON.stringify
+     : s => JSON.stringify(s).replace(
+-        /\p{Surrogate}/gu,
++	/[\uD800-\uDFFF]/gu,
+         m => `\\u${m.charCodeAt(0).toString(16)}`
+     );
+ 
+
+
+[FILE:599:patches/patch-third__party_node_node__modules_fast-uri_index.js]
+--- third_party/node/node_modules/fast-uri/index.js.orig	2026-12-01 07:43:35 UTC
++++ third_party/node/node_modules/fast-uri/index.js
+@@ -81,7 +81,7 @@ function resolve (baseURI, relativeURI,
+   // parser can reject them even though fast-uri preserves them safely as RFC
+   // 3986 data. A raw non-ASCII host must still fail closed if conversion fails.
+   const encodedASCIIHost = resolvedHost && resolvedHost.indexOf('%') !== -1 &&
+-    !/\P{ASCII}/u.test(resolvedHost)
++    !/[^\x00-\x7F]/u.test(resolvedHost)
+   if (resolved.error && !encodedASCIIHost) {
+     throw new Error(resolved.error)
+   }
+
+
+[FILE:605:patches/patch-third__party_node_node__modules_webpack_lib_RuntimeTemplate.js]
+--- third_party/node/node_modules/webpack/lib/RuntimeTemplate.js.orig	2026-12-01 07:43:35 UTC
++++ third_party/node/node_modules/webpack/lib/RuntimeTemplate.js
+@@ -118,11 +118,11 @@ function getGlobalObject(definition) {
+ 
+ 	if (
+ 		// identifier, we do not need real identifier regarding ECMAScript/Unicode
+-		/^[_\p{L}][_0-9\p{L}]*$/iu.test(trimmed) ||
++		/^[A-Za-z_][A-Za-z_0-9]*$/.test(trimmed) ||
+ 		// iife
+ 		// call expression
+ 		// expression in parentheses
+-		/^(?:[_\p{L}][_0-9\p{L}]*)?\(.*\)$/iu.test(trimmed)
++		/^(?:[A-Za-z_][A-Za-z_0-9]*)?\(.*\)$/.test(trimmed)
+ 	) {
+ 		return trimmed;
+ 	}
+
+
+[FILE:587:patches/patch-third__party_node_node__modules_webpack_lib_cli.js]
+Fix build for nodejs without ICU capability (NetBSD)
+
+--- third_party/node/node_modules/webpack/lib/cli.js.orig	2026-12-01 07:43:35 UTC
++++ third_party/node/node_modules/webpack/lib/cli.js
+@@ -97,10 +97,10 @@ const getArguments = (schema = webpackSc
+ 			.replace(/\./g, "-")
+ 			.replace(/\[\]/g, "")
+ 			.replace(
+-				/(\p{Uppercase_Letter}+|\p{Lowercase_Letter}|\d)(\p{Uppercase_Letter}+)/gu,
++				/([A-Z]+|[a-z]|\d)([A-Z]+)/g,
+ 				"$1-$2"
+ 			)
+-			.replace(/-?[^\p{Uppercase_Letter}\p{Lowercase_Letter}\d]+/gu, "-")
++			.replace(/-?[^A-Za-z\d]+/g, "-")
+ 			.toLowerCase();
+ 
+ 	/**
+
+
+[FILE:776:patches/patch-third__party_node_node__modules_webpack_lib_library_AssignLibraryPlugin.js]
+--- third_party/node/node_modules/webpack/lib/library/AssignLibraryPlugin.js.orig	2026-12-01 07:43:35 UTC
++++ third_party/node/node_modules/webpack/lib/library/AssignLibraryPlugin.js
+@@ -36,7 +36,7 @@ const AbstractLibraryPlugin = require(".
+ const KEYWORD_REGEX =
+ 	/^(?:await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|let|new|null|package|private|protected|public|return|super|switch|static|this|throw|try|true|typeof|var|void|while|with|yield)$/;
+ const IDENTIFIER_REGEX =
+-	/^[\p{L}\p{Nl}$_][\p{L}\p{Nl}$\p{Mn}\p{Mc}\p{Nd}\p{Pc}]*$/iu;
++	/^[A-Za-z$_][A-Za-z0-9$_]*$/;
+ 
+ /**
+  * Validates the library name by checking for keywords and valid characters
+
+
+[FILE:1236:patches/patch-third__party_node_node__modules_webpack_lib_util_conventions.js]
+--- third_party/node/node_modules/webpack/lib/util/conventions.js.orig	2026-12-01 07:43:35 UTC
++++ third_party/node/node_modules/webpack/lib/util/conventions.js
+@@ -21,7 +21,7 @@ const preserveCamelCase = (string) => {
+ 	for (let i = 0; i < result.length; i++) {
+ 		const character = result[i];
+ 
+-		if (isLastCharLower && /\p{Lu}/u.test(character)) {
++		if (isLastCharLower && /[A-Z]/.test(character)) {
+ 			result = `${result.slice(0, i)}-${result.slice(i)}`;
+ 			isLastCharLower = false;
+ 			isLastLastCharUpper = isLastCharUpper;
+@@ -30,7 +30,7 @@ const preserveCamelCase = (string) => {
+ 		} else if (
+ 			isLastCharUpper &&
+ 			isLastLastCharUpper &&
+-			/\p{Ll}/u.test(character)
++			/[a-z]/.test(character)
+ 		) {
+ 			result = `${result.slice(0, i - 1)}-${result.slice(i - 1)}`;
+ 			isLastLastCharUpper = isLastCharUpper;
+@@ -76,8 +76,8 @@ module.exports.camelCase = (input) => {
+ 	return result
+ 		.replace(/^[_.\- ]+/, "")
+ 		.toLowerCase()
+-		.replace(/[_.\- ]+([\p{Alpha}\p{N}_]|$)/gu, (_, p1) => p1.toUpperCase())
+-		.replace(/\d+([\p{Alpha}\p{N}_]|$)/gu, (m) => m.toUpperCase());
++		.replace(/[_.\- ]+([A-Za-z0-9_]|$)/g, (_, p1) => p1.toUpperCase())
++		.replace(/\d+([A-Za-z0-9_]|$)/g, (m) => m.toUpperCase());
+ };
+ 
+ /**
 
 
 [FILE:1124:patches/patch-third__party_pipewire_spa_param_audio_layout-types.h]

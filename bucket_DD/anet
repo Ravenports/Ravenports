@@ -2,6 +2,7 @@
 
 NAMEBASE=		anet
 VERSION=		0.5.1
+REVISION=		1
 KEYWORDS=		net
 VARIANTS=		std
 SDESC[std]=		Networking library for Ada
@@ -16,15 +17,12 @@ SPKGS[std]=		set
 			primary
 			docs
 
-OPTIONS_AVAILABLE=	TESTED BSD
-OPTIONS_STANDARD=	TESTED BSD
+OPTIONS_AVAILABLE=	TESTED BSD NODOC
+OPTIONS_STANDARD=	TESTED BSD NODOC
 OPT_ON[freebsd]=	BSD
-OPT_ON[netbsd]=		BSD
+OPT_ON[netbsd]=		BSD NODOC
 OPT_ON[dragonfly]=	BSD
 OPT_ON[midnightbsd]=	BSD
-
-BUILD_DEPENDS=		ruby-asciidoctor:single:ruby_default
-			source-highlight:tools:std
 
 USES=			gprbuild gmake ada:primary
 
@@ -37,10 +35,15 @@ LICENSE_AWK=		TERMS:"^pragma"
 LICENSE_SOURCE=		TERMS:{{WRKSRC}}/src/anet.ads
 LICENSE_SCHEME=		solo
 
-BUILD_TARGET=		all build-doc
+BUILD_TARGET=		all
 MAKE_ARGS=		NUM_CPUS={{MAKE_JOBS_NUMBER}}
 
 INSTALL_REQ_TOOLCHAIN=	yes
+
+[NODOC].DESCRIPTION=			Skip building documentation
+[NODOC].BUILD_DEPENDS_OFF=		ruby-asciidoctor:single:ruby_default
+					source-highlight:tools:std
+[NODOC].BUILD_TARGET_OFF=		build-doc
 
 [BSD].DESCRIPTION=			Build on BSD platform
 [BSD].EXTRA_PATCHES_ON=			extra-src_anet-sockets-inet.adb
@@ -50,7 +53,7 @@ INSTALL_REQ_TOOLCHAIN=	yes
 [TESTED].BUILD_DEPENDS_ON=		ahven:set:std
 [TESTED].BUILD_TARGET_ON=		tests
 
-post-install:
+post-install-NODOC-OFF:
 	(cd ${WRKSRC}/obj && \
 		${COPYTREE_SHARE} html ${STAGEDIR}${STD_DOCDIR})
 
@@ -183,8 +186,8 @@ lib/anet/
 share/gpr/anet.gpr
 
 
-[FILE:31:manifests/plist.docs]
-share/doc/anet/html/index.html
+[FILE:44:manifests/plist.docs]
+%%NODOC-OFF%%share/doc/anet/html/index.html
 
 
 [FILE:236:patches/patch-doc_doc.mk]
