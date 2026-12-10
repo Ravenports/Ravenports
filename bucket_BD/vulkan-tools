@@ -66,10 +66,10 @@ share/icons/hicolor/256x256/apps/
  vkcubepp.png
 
 
-[FILE:1888:patches/patch-cube_CMakeLists.txt]
---- cube/CMakeLists.txt.orig	2026-11-20 05:55:59 UTC
+[FILE:2625:patches/patch-cube_CMakeLists.txt]
+--- cube/CMakeLists.txt.orig	2026-12-04 07:04:01 UTC
 +++ cube/CMakeLists.txt
-@@ -75,7 +75,7 @@ endif()
+@@ -114,7 +114,7 @@ endif()
  
  option(BUILD_WSI_DISPLAY_SUPPORT "Build DISPLAY WSI support" ${WSI_DISPLAY_DEFAULT_SETTING})
  
@@ -78,7 +78,7 @@ share/icons/hicolor/256x256/apps/
      option(BUILD_WSI_XCB_SUPPORT "Build XCB WSI support" ON)
      option(BUILD_WSI_XLIB_SUPPORT "Build Xlib WSI support" ON)
      option(BUILD_WSI_WAYLAND_SUPPORT "Build Wayland WSI support" ON)
-@@ -179,7 +179,7 @@ elseif(ANDROID)
+@@ -218,7 +218,7 @@ elseif(ANDROID)
      list(APPEND ENABLED_CUBE_PLATFORMS VK_USE_PLATFORM_ANDROID_KHR)
  elseif(APPLE)
      list(APPEND ENABLED_CUBE_PLATFORMS VK_USE_PLATFORM_METAL_EXT)
@@ -87,7 +87,7 @@ share/icons/hicolor/256x256/apps/
      if(BUILD_WSI_XCB_SUPPORT)
          list(APPEND ENABLED_CUBE_PLATFORMS VK_USE_PLATFORM_XCB_KHR)
      endif()
-@@ -230,7 +230,7 @@ endif()
+@@ -269,7 +269,7 @@ endif()
  # a missing dependency on libpthread. While newer Ubuntu versions use a glibc version where libpthread
  # is integrated into libc, older ubuntu's do not so we need to link threads directly in order for
  # validation layers to be loadable.
@@ -96,7 +96,7 @@ share/icons/hicolor/256x256/apps/
      find_package(Threads REQUIRED)
  endif()
  
-@@ -246,7 +246,7 @@ elseif (ANDROID)
+@@ -285,7 +285,7 @@ elseif (ANDROID)
  
      add_subdirectory(android)
  
@@ -105,7 +105,16 @@ share/icons/hicolor/256x256/apps/
      add_executable(vkcube)
      target_sources(vkcube PRIVATE
          cube.c
-@@ -318,7 +318,7 @@ endif()
+@@ -344,7 +344,7 @@ elseif(APPLE)
+     set_target_properties(vkcube PROPERTIES
+         INSTALL_RPATH @executable_path/../Frameworks
+     )
+-elseif(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")
++elseif(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU|Dragon")
+     install(TARGETS vkcube)
+     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/vkcube.desktop
+             DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
+@@ -364,7 +364,7 @@ endif()
  
  if(APPLE)
      add_subdirectory(macOS/cubepp)
@@ -114,6 +123,15 @@ share/icons/hicolor/256x256/apps/
      add_executable(vkcubepp
                     cube.cpp
                     ${PROJECT_SOURCE_DIR}/cube/cube.vert
+@@ -414,7 +414,7 @@ if(APPLE)
+     )
+ else()
+     install(TARGETS vkcubepp)
+-    if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")
++    if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU|Dragon")
+         install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/vkcubepp.desktop
+                 DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
+ 
 
 
 [FILE:482:patches/patch-cube_cube.c]
