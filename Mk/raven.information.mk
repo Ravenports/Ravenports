@@ -185,13 +185,13 @@ LLVM21_VERSION=			21.1.8		# same
 LLVM22_VERSION=			22.1.8		# same
 LLVM23_VERSION=			23.1.7		# same
 ZLIB_VERSION=			1.4
-GHOSTSCRIPT_VERSION=		10.08.0
+GHOSTSCRIPT_VERSION=		10.08.1
 SPHINX_UNDERSCORE=		1.13.1
 ANCIENT_UNDERSCORE=		1.3.1
 LATEST_JQUERY=			3.6.0
 PECL_YAML=			2.3.0
 LINUX_UTILS_VERSION=		2.42.4
-VULKAN_VERSION=			1.4.370
+VULKAN_VERSION=			1.4.371
 
 # ------------------------------------------------------------------------
 # Gnatcross options
