@@ -42,6 +42,12 @@ MAKE_ENV=		GPR_PROJECT_PATH={{WRKSRC}}
 INSTALL_REQ_TOOLCHAIN=	yes
 SOVERSION=		26.0.0
 
+do-build:
+	# This target is recreated because -j cannot be set, but
+	# MAKE_JOBS_SAFE=yes is needed for PROCESSORS value
+	(cd ${WRKSRC} && \
+		${SETENV} ${MAKE_ENV} ${MAKE_CMD} ${MAKE_ARGS} ${BUILD_TARGET})
+
 post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/gnatformat
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/lib/libgnatformat.so

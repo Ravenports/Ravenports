@@ -96,7 +96,7 @@ GCCBASE_PHASE=			release
 # icu
 # ------------------------------------------------------------------------
 
-ICU_VERSION=			78.3
+ICU_VERSION=			79.1
 ICU_REVISION=			0
 ICU_LX_REVISION=		0
 
@@ -209,5 +209,5 @@ MIDNIGHT32_CC_TARGET=		i386-raven-freebsd12.3
 # ------------------------------------------------------------------------
 
 QT6_VERSION=			6.12.1
-KDE6_FRAMEWORKS_VERSION=	6.32.0
+KDE6_FRAMEWORKS_VERSION=	6.33.0
 KDE6_APPLICATIONS_VERSION=	26.12.0
