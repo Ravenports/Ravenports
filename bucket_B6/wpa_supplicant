@@ -2,6 +2,7 @@
 
 NAMEBASE=		wpa_supplicant
 VERSION=		2.12.2
+REVISION=		3
 KEYWORDS=		security net
 VARIANTS=		std
 SDESC[std]=		Supplicant (client) for WPA/802.1x protocols
@@ -13,33 +14,36 @@ SITES[main]=		https://w1.fi/releases/
 SITES[patchsite]=	https://w1.fi/security/2018-1/
 DISTFILE[1]=		wpa_supplicant-2.12.2.tar.gz:main
 DF_INDEX=		1
-SPKGS[std]=		single
+SPKGS[std]=		set
+			primary
+			dev
+			plugins
 
-OPTIONS_AVAILABLE=	BSD WIRED NDIS TEST TLS PEAP TTLS MSCHAPV2 GTC LEAP
-			OTP PSK FAST SIM PWD PAX AKA AKA_PRIME SAKE GPSK TNC
-			IKEV2 EKE WPS PKCS SMARTCARD SYSLOG INTERWORKING
-			HOTSPOT IEEE80211AC IEEE80211N IEEE80211R IEEE80211W
+OPTIONS_AVAILABLE=	BSD WIRED NDIS TEST FAST SIM PWD PAX AKA_PRIME SAKE
+			GPSK TNC IKEV2 EKE WEP WPS SMARTCARD INTERWORKING
+			HOTSPOT IEEE80211AC IEEE80211N WNM MBO MATCH
 			DELAYED_MIC P2P TDLS NO_ROAMING HT_OVERRIDES
-			VHT_OVERRIDES WPS_ER WPS_NOREG WPS_NFC
-OPTIONS_STANDARD=	BSD WIRED NDIS TEST TLS PEAP TTLS MSCHAPV2 GTC LEAP
-			OTP PSK FAST SIM PWD PAX AKA AKA_PRIME SAKE GPSK TNC
-			IKEV2 EKE WPS PKCS SMARTCARD SYSLOG INTERWORKING
-			HOTSPOT IEEE80211AC IEEE80211N IEEE80211R IEEE80211W
+			VHT_OVERRIDES WPS_ER WPS_NOREG WPS_NFC WPS_UPNP
+			LIBWPA ENC_ASSOC PASN RSN_PREAUTH
+OPTIONS_STANDARD=	BSD WIRED NDIS TEST FAST SIM PWD PAX AKA_PRIME SAKE
+			GPSK TNC IKEV2 EKE WEP WPS SMARTCARD INTERWORKING
+			HOTSPOT IEEE80211AC IEEE80211N WNM MBO MATCH
 			DELAYED_MIC P2P TDLS NO_ROAMING HT_OVERRIDES
-			VHT_OVERRIDES WPS_ER WPS_NOREG WPS_NFC
-OPTGROUP_RESTRICTED=	DRIVERS EXTAP
-OPTDESCR[EXTAP]=	Extensible Authentication Protocols
+			VHT_OVERRIDES WPS_ER WPS_NOREG WPS_NFC WPS_UPNP
+			LIBWPA ENC_ASSOC PASN RSN_PREAUTH
+OPTGROUP_RESTRICTED=	DRIVERS
+OPTGROUP_UNLIMITED=	EXTAP
+OPTDESCR[EXTAP]=	Additional Extensible Authentication Protocols
 OPTDESCR[DRIVERS]=	Supported Drivers
-OPTGROUP[EXTAP]=	TLS PEAP TTLS MSCHAPV2 GTC LEAP OTP PSK FAST SIM PWD
-			PAX AKA AKA_PRIME SAKE GPSK TNC IKEV2 EKE
+OPTGROUP[EXTAP]=	FAST SIM PWD PAX AKA_PRIME SAKE GPSK TNC IKEV2 EKE
+			WEP
 OPTGROUP[DRIVERS]=	BSD WIRED NDIS TEST
 OPT_ON[freebsd]=	BSD NDIS
 OPT_ON[sunos]=		NDIS
-OPT_ON[all]=		WIRED TLS PEAP TTLS MSCHAPV2 GTC LEAP OTP PSK WPS
-			PKCS SMARTCARD IEEE80211R SYSLOG INTERWORKING
-			HOTSPOT
+OPT_ON[all]=		FAST WIRED WNM MBO MATCH WPS SMARTCARD INTERWORKING
+			HOTSPOT LIBWPA ENC_ASSOC PASN
 OPT_ON[netbsd]=		BSD NDIS
-OPT_ON[dragonfly]=	BSD NDIS
+OPT_ON[dragonfly]=	BSD DELAYED_MIC WPS_UPNP
 OPT_ON[midnightbsd]=	BSD NDIS
 
 BUILD_DEPENDS=		libpcap:dev:std
@@ -47,7 +51,7 @@ BUILDRUN_DEPENDS=	libpcap:primary:std
 
 USES=			cpe gmake readline ssl
 
-LICENSE=		BSD3CLAUSE:single
+LICENSE=		BSD3CLAUSE:primary
 LICENSE_FILE=		BSD3CLAUSE:{{WRKSRC}}/README
 LICENSE_SCHEME=		solo
 
@@ -56,9 +60,12 @@ FPC_EQUIVALENT=		security/wpa_supplicant
 PATCHFILES_STRIP=	-p1
 
 BUILD_WRKSRC=		{{WRKSRC}}/wpa_supplicant
+MAKE_ARGS=		BINDIR={{PREFIX}}/sbin
+			LIBDIR={{PREFIX}}/lib
+			INCDIR={{PREFIX}}/include
 MAKE_ENV=		V=1
 
-INSTALL_WRKSRC=		{{WRKSRC}}/src
+INSTALL_WRKSRC=		{{WRKSRC}}/wpa_supplicant
 
 CFLAGS=			-I{{OPENSSLINC}}
 LDFLAGS=		-L{{OPENSSLLIB}}
@@ -66,22 +73,18 @@ VAR_OPSYS[freebsd]=	LDFLAGS=-lutil
 VAR_OPSYS[netbsd]=	LDFLAGS=-lutil
 VAR_OPSYS[dragonfly]=	LDFLAGS=-lutil
 
+[PASN].DESCRIPTION=			Pre-Association Security Negotiation
+
 [IEEE80211AC].DESCRIPTION=		Very High Throughput, AP mode (IEEE 802.11ac)
-[IEEE80211AC].PREVENTS_ON=		IEEE80211N
+[IEEE80211AC].IMPLIES_ON=		IEEE80211N
 
 [TDLS].DESCRIPTION=			Tunneled Direct Link Setup
 
 [INTERWORKING].DESCRIPTION=		Improve ext. network interworking (IEEE 802.11u)
 
-[TLS].DESCRIPTION=			Transport Layer Security
-
 [WPS_ER].DESCRIPTION=			Enable WPS External Registrar
 
 [FAST].DESCRIPTION=			Flexible Authentication via Secure Tunneling
-
-[PKCS].DESCRIPTION=			PKCS#12 (PFS) support
-
-[PSK].DESCRIPTION=			Pre-Shared key
 
 [WPS_NOREG].DESCRIPTION=		Disable open network credentials when registrar
 
@@ -90,7 +93,6 @@ VAR_OPSYS[dragonfly]=	LDFLAGS=-lutil
 [NO_ROAMING].DESCRIPTION=		Disable roaming
 
 [IEEE80211N].DESCRIPTION=		High Throughput, AP mode (IEEE 802.11n)
-[IEEE80211N].PREVENTS_ON=		IEEE80211AC
 
 [SMARTCARD].DESCRIPTION=		Private key on smartcard support
 
@@ -98,17 +100,19 @@ VAR_OPSYS[dragonfly]=	LDFLAGS=-lutil
 
 [GPSK].DESCRIPTION=			Generalized Pre-Shared Key
 
-[LEAP].DESCRIPTION=			Lightweight Extensible Authentication Protocol
-
-[IEEE80211R].DESCRIPTION=		Fast BSS Transition (IEEE 802.11r-2008)
-
 [WPS].DESCRIPTION=			Wi-Fi Protected Setup
 
 [EKE].DESCRIPTION=			Encrypted Key Exchange
 
-[TTLS].DESCRIPTION=			Tunneled Transport Layer Security
+[RSN_PREAUTH].DESCRIPTION=		Robust Security Network pre-authorization
+
+[WPS_UPNP].DESCRIPTION=			Universal Plug and Play support
+
+[MATCH].DESCRIPTION=			Interface match mode
 
 [HOTSPOT].DESCRIPTION=			Hotspot 2.0
+
+[WEP].DESCRIPTION=			Wired Equivalent Privacy (WEP) support
 
 [SAKE].DESCRIPTION=			Shared-Secret Authentication & Key Establishment
 
@@ -117,20 +121,10 @@ VAR_OPSYS[dragonfly]=	LDFLAGS=-lutil
 [SIM].BUILD_DEPENDS_ON=			pcsc-lite:dev:std
 [SIM].CFLAGS_ON=			-I{{LOCALBASE}}/include/PCSC
 
-[IEEE80211W].DESCRIPTION=		Management Frame Protection (IEEE 802.11w)
-
-[AKA].DESCRIPTION=			Authentication and Key Agreement (UMTS)
-[AKA].BUILDRUN_DEPENDS_ON=		pcsc-lite:primary:std
-[AKA].BUILD_DEPENDS_ON=			pcsc-lite:dev:std
-[AKA].CFLAGS_ON=			-I{{LOCALBASE}}/include/PCSC
-
-[SYSLOG].DESCRIPTION=			Send debug messages to syslog instead of stdout
+[ENC_ASSOC].DESCRIPTION=		Encrypted Wi-Fi association (uses PASN)
+[ENC_ASSOC].IMPLIES_ON=			PASN
 
 [PAX].DESCRIPTION=			Password Authenticated Exchange
-
-[MSCHAPV2].DESCRIPTION=			Microsoft CHAP version 2 (RFC 2759)
-
-[OTP].DESCRIPTION=			One-Time Password
 
 [WIRED].DESCRIPTION=			Wired ethernet interface
 
@@ -139,20 +133,26 @@ VAR_OPSYS[dragonfly]=	LDFLAGS=-lutil
 [NDIS].DESCRIPTION=			Windows NDIS interface
 
 [P2P].DESCRIPTION=			Peer-to-Peer support
+[P2P].BROKEN_ON=			error: undefined symbol: sae_get_password
 
 [IKEV2].DESCRIPTION=			Internet Key Exchange version 2
 
-[GTC].DESCRIPTION=			Generic Token Card
+[MBO].DESCRIPTION=			Multi Band Operation (Enables WNM)
+[MBO].IMPLIES_ON=			WNM
 
 [BSD].DESCRIPTION=			BSD net80211 interface
-[BSD].SUB_FILES_ON=			messages-single.ucl
+[BSD].SUB_FILES_ON=			messages-primary.ucl
 
-[AKA_PRIME].DESCRIPTION=		AKA Prime variant (RFC 5448)
+[AKA_PRIME].DESCRIPTION=		Auth Key Agreement + Prime variant (RFC 5448)
 [AKA_PRIME].BUILDRUN_DEPENDS_ON=	pcsc-lite:primary:std
 [AKA_PRIME].BUILD_DEPENDS_ON=		pcsc-lite:dev:std
 [AKA_PRIME].CFLAGS_ON=			-I{{LOCALBASE}}/include/PCSC
 
+[LIBWPA].DESCRIPTION=			LibWPA client shared library
+
 [VHT_OVERRIDES].DESCRIPTION=		Disable VHT, mask MCS rates, etc
+
+[WNM].DESCRIPTION=			Wireless Network Monitoring
 
 [DELAYED_MIC].DESCRIPTION=		Mitigate TKIP attack, random delay on MIC errors
 
@@ -160,13 +160,45 @@ VAR_OPSYS[dragonfly]=	LDFLAGS=-lutil
 
 [WPS_NFC].DESCRIPTION=			Near Field Communication (NFC) configuration
 
-[PEAP].DESCRIPTION=			Protected Extensible Authentication Protocol
+post-patch-PASN-ON:
+	${ECHO_CMD} CONFIG_PASN=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_BUILD_PASN_SO=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-NO_ROAMING-ON:
 	${ECHO_CMD} CONFIG_NO_ROAMING=y >> ${BUILD_WRKSRC}/.config
 
 post-patch:
-.if ${PLIST_SUB:MSIM_ON=} || ${PLIST_SUB:MAKA_ON=} || ${PLIST_SUB:MAKA_PRIME_ON=}
+	# These were default:ON Extensible Authentication Protocols
+	# [TLS].DESCRIPTION=		Transport Layer Security
+	# [PEAP].DESCRIPTION=		Protected Extensible Authentication Protocol
+	# [TTLS].DESCRIPTION=		Tunneled Transport Layer Security
+	# [MSCHAPV2].DESCRIPTION=	Microsoft CHAP version 2 (RFC 2759)
+	# [GTC].DESCRIPTION=		Generic Token Card
+	# [LEAP].DESCRIPTION=		Lightweight Extensible Authentication Protocol
+	# [OTP].DESCRIPTION=		One-Time Password
+	# [PSK].DESCRIPTION=		Pre-Shared key
+	${ECHO_CMD} CONFIG_EAP_TLS=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_PEAP=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_TTLS=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_MSCHAPV2=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_GTC=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_LEAP=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_OTP=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_PSK=y >> ${BUILD_WRKSRC}/.config
+	# These were default:ON general options
+	# [PKCS].DESCRIPTION=		PKCS#12 (PFS) support
+	# [SYSLOG].DESCRIPTION=		Send debug messages to syslog instead of stdout
+	# [DEBUG_FILE].DESCRIPTION=	Support for writing debug log to a file
+	# [IEEE80211R].DESCRIPTION=	Fast BSS Transition (IEEE 802.11r-2008)
+	# [IEEE80211W].DESCRIPTION=	Management Frame Protection (IEEE 802.11w)
+	# [IEEE8021X_EAPOL].DESC	EAP over LAN support
+	${ECHO_CMD} CONFIG_PKCS12=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_DEBUG_SYSLOG=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_DEBUG_FILE=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_IEEE80211R=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_IEEE80211W=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_IEEE8021X_EAPOL=y >> ${BUILD_WRKSRC}/.config
+.if ${PLIST_SUB:MSIM_ON=} || ${PLIST_SUB:MAKA_PRIME_ON=}
 	${ECHO_CMD} CONFIG_PCSC=y >> ${BUILD_WRKSRC}/.config
 .endif
 .if ${PLIST_SUB:MIEEE80211AC_ON=} || ${PLIST_SUB:MIEEE80211N_ON=}
@@ -176,24 +208,20 @@ post-patch:
 	${ECHO_CMD} CONFIG_CTRL_IFACE=unix >> ${BUILD_WRKSRC}/.config
 	${ECHO_CMD} CONFIG_BACKEND=file >> ${BUILD_WRKSRC}/.config
 	${ECHO_CMD} CONFIG_TLS=openssl >> ${BUILD_WRKSRC}/.config
+	# SAE is always required.
+	${ECHO_CMD} CONFIG_SAE=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-PWD-ON:
 	${ECHO_CMD} CONFIG_EAP_PWD=y >> ${BUILD_WRKSRC}/.config
 
-post-patch-GTC-ON:
-	${ECHO_CMD} CONFIG_EAP_GTC=y >> ${BUILD_WRKSRC}/.config
-
 post-patch-TDLS-ON:
 	${ECHO_CMD} CONFIG_TDLS=y >> ${BUILD_WRKSRC}/.config
 
+post-patch-MBO-ON:
+	${ECHO_CMD} CONFIG_MNO=y >> ${BUILD_WRKSRC}/.config
+
 post-patch-WPS_NOREG-ON:
 	${ECHO_CMD} CONFIG_WPS_REG_DISABLE_OPEN=y >> ${BUILD_WRKSRC}/.config
-
-post-patch-MSCHAPV2-ON:
-	${ECHO_CMD} CONFIG_EAP_MSCHAPv2=y >> ${BUILD_WRKSRC}/.config
-
-post-patch-SYSLOG-ON:
-	${ECHO_CMD} CONFIG_DEBUG_SYSLOG=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-WPS-ON:
 	${ECHO_CMD} CONFIG_WPS=y >> ${BUILD_WRKSRC}/.config
@@ -204,14 +232,14 @@ post-patch-IEEE80211N-ON:
 post-patch-linux:
 	${ECHO_CMD} CONFIG_L2_PACKET=linux >> ${BUILD_WRKSRC}/.config
 
-post-patch-OTP-ON:
-	${ECHO_CMD} CONFIG_EAP_OTP=y >> ${BUILD_WRKSRC}/.config
-
 post-patch-TEST-ON:
 	${ECHO_CMD} CONFIG_DRIVER_TEST=y >> ${BUILD_WRKSRC}/.config
 
-post-patch-TTLS-ON:
-	${ECHO_CMD} CONFIG_EAP_TTLS=y >> ${BUILD_WRKSRC}/.config
+post-patch-MATCH-ON:
+	${ECHO_CMD} CONFIG_MATCH_IFACE=y >> ${BUILD_WRKSRC}/.config
+
+post-patch-RSN_PREAUTH-ON:
+	${ECHO_CMD} CONFIG_RSN_PREAUTH=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-HOTSPOT-ON:
 	${ECHO_CMD} CONFIG_HS20=y >> ${BUILD_WRKSRC}/.config
@@ -219,24 +247,23 @@ post-patch-HOTSPOT-ON:
 post-patch-WIRED-ON:
 	${ECHO_CMD} CONFIG_DRIVER_WIRED=y >> ${BUILD_WRKSRC}/.config
 
-post-patch-PEAP-ON:
-	${ECHO_CMD} CONFIG_EAP_PEAP=y >> ${BUILD_WRKSRC}/.config
-
 post-patch-netbsd:
 	${ECHO_CMD} CONFIG_L2_PACKET=freebsd >> ${BUILD_WRKSRC}/.config
-	${CP} ${FILESDIR}/Packet32.[ch] ${FILESDIR}/ntddndis.h \
-		${WRKSRC}/src/utils
 
 post-patch-dragonfly:
 	${ECHO_CMD} CONFIG_L2_PACKET=freebsd >> ${BUILD_WRKSRC}/.config
-	${CP} ${FILESDIR}/Packet32.[ch] ${FILESDIR}/ntddndis.h \
-		${WRKSRC}/src/utils
+
+post-install-PASN-ON:
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/lib/libpasn.so
 
 post-patch-BSD-ON:
 	${ECHO_CMD} CONFIG_DRIVER_BSD=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-DELAYED_MIC-ON:
 	${ECHO_CMD} CONFIG_DELAYED_MIC_ERROR_REPORT=y >> ${BUILD_WRKSRC}/.config
+
+post-patch-WEP-ON:
+	${ECHO_CMD} CONFIG_EAP_WEB=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-SAKE-ON:
 	${ECHO_CMD} CONFIG_EAP_SAKE=y >> ${BUILD_WRKSRC}/.config
@@ -253,67 +280,58 @@ post-patch-VHT_OVERRIDES-ON:
 post-patch-WPS_NFC-ON:
 	${ECHO_CMD} CONFIG_WPS_NFC=y >> ${BUILD_WRKSRC}/.config
 
+post-patch-WPS_UPNP-ON:
+	${ECHO_CMD} CONFIG_WPS_UPNP=y >> ${BUILD_WRKSRC}/.config
+
 post-patch-GPSK-ON:
 	${ECHO_CMD} CONFIG_EAP_GPSK=y >> ${BUILD_WRKSRC}/.config
 
-post-patch-AKA-ON:
-	${ECHO_CMD} CONFIG_EAP_AKA=y >> ${BUILD_WRKSRC}/.config
-
-post-patch-PSK-ON:
-	${ECHO_CMD} CONFIG_EAP_PSK=y >> ${BUILD_WRKSRC}/.config
-
-post-patch-IEEE80211W-ON:
-	${ECHO_CMD} CONFIG_IEEE80211W=y >> ${BUILD_WRKSRC}/.config
-
-post-patch-IEEE80211R-ON:
-	${ECHO_CMD} CONFIG_IEEE80211R=y >> ${BUILD_WRKSRC}/.config
-
 post-patch-PAX-ON:
 	${ECHO_CMD} CONFIG_EAP_PAX=y >> ${BUILD_WRKSRC}/.config
+
+post-install:
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/sbin/wpa*
+	${INSTALL_DATA} ${BUILD_WRKSRC}/wpa_supplicant.conf \
+		${STAGEDIR}${PREFIX}/etc/wpa_supplicant.conf.sample
 
 post-patch-EKE-ON:
 	${ECHO_CMD} CONFIG_EAP_EKE=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-NDIS-ON:
 	${ECHO_CMD} CONFIG_DRIVER_NDIS=y >> ${BUILD_WRKSRC}/.config
+	${CP} ${FILESDIR}/Packet32.[ch] ${FILESDIR}/ntddndis.h \
+		${WRKSRC}/src/utils
+
+post-patch-LIBWPA-ON:
+	${ECHO_CMD} CONFIG_BUILD_WPA_CLIENT_SO=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-P2P-ON:
 	${ECHO_CMD} CONFIG_P2P=y >> ${BUILD_WRKSRC}/.config
 
-post-patch-LEAP-ON:
-	${ECHO_CMD} CONFIG_EAP_LEAP=y >> ${BUILD_WRKSRC}/.config
-
 post-patch-SMARTCARD-ON:
 	${ECHO_CMD} CONFIG_SMARTCARD=y >> ${BUILD_WRKSRC}/.config
-
-post-patch-PKCS-ON:
-	${ECHO_CMD} CONFIG_PKCS12=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-HT_OVERRIDES-ON:
 	${ECHO_CMD} CONFIG_HT_OVERRIDES=y >> ${BUILD_WRKSRC}/.config
 
+post-patch-WNM-ON:
+	${ECHO_CMD} CONFIG_WNM=y >> ${BUILD_WRKSRC}/.config
+
 post-patch-INTERWORKING-ON:
 	${ECHO_CMD} CONFIG_INTERWORKING=y >> ${BUILD_WRKSRC}/.config
 
-do-install:
-	(cd ${BUILD_WRKSRC} && \
-		${INSTALL_PROGRAM} wpa_supplicant wpa_cli \
-		wpa_passphrase ${STAGEDIR}${PREFIX}/sbin)
-	${INSTALL_DATA} ${BUILD_WRKSRC}/wpa_supplicant.conf \
-		${STAGEDIR}${PREFIX}/etc/wpa_supplicant.conf.sample
+post-patch-AKA_PRIME-ON:
+	${ECHO_CMD} CONFIG_EAP_AKA=y >> ${BUILD_WRKSRC}/.config
+	${ECHO_CMD} CONFIG_EAP_AKA_PRIME=y >> ${BUILD_WRKSRC}/.config
 
 post-patch-freebsd:
 	${ECHO_CMD} CONFIG_L2_PACKET=freebsd >> ${BUILD_WRKSRC}/.config
-	${CP} ${FILESDIR}/Packet32.[ch] ${FILESDIR}/ntddndis.h \
-		${WRKSRC}/src/utils
 
-post-patch-TLS-ON:
-	${ECHO_CMD} CONFIG_EAP_TLS=y >> ${BUILD_WRKSRC}/.config
+post-install-LIBWPA-ON:
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/lib/libwpa_client.so
 
 post-patch-midnightbsd:
 	${ECHO_CMD} CONFIG_L2_PACKET=freebsd >> ${BUILD_WRKSRC}/.config
-	${CP} ${FILESDIR}/Packet32.[ch] ${FILESDIR}/ntddndis.h \
-		${WRKSRC}/src/utils
 
 post-patch-sunos:
 	${ECHO_CMD} CONFIG_L2_PACKET=none >> ${BUILD_WRKSRC}/.config
@@ -327,10 +345,13 @@ post-patch-IKEV2-ON:
 post-patch-SIM-ON:
 	${ECHO_CMD} CONFIG_EAP_SIM=y >> ${BUILD_WRKSRC}/.config
 
+post-patch-ENC_ASSOC-ON:
+	${ECHO_CMD} CONFIG_ENC_ASSOC=y >> ${BUILD_WRKSRC}/.config
+
 post-patch-WPS_ER-ON:
 	${ECHO_CMD} CONFIG_WPS_ER=y >> ${BUILD_WRKSRC}/.config
 
-[FILE:684:descriptions/desc.single]
+[FILE:684:descriptions/desc.primary]
 wpa_supplicant is a client (supplicant) with support for WPA and WPA2
 (IEEE 802.11i / RSN). It is suitable for both desktop/laptop computers and
 embedded systems. Supplicant is the IEEE 802.1X/WPA component that is used
@@ -345,16 +366,390 @@ text-based frontend (wpa_cli) and a GUI (wpa_gui) are included with
 wpa_supplicant.
 
 
+[FILE:53:descriptions/desc.plugins]
+This subpackage contains plugins for wpa_supplicant.
+
+
 [FILE:107:distinfo]
 69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5      4255985 wpa_supplicant-2.12.2.tar.gz
 
 
-[FILE:86:manifests/plist.single]
+[FILE:86:manifests/plist.primary]
 @sample etc/wpa_supplicant.conf.sample
 sbin/
  wpa_cli
  wpa_passphrase
  wpa_supplicant
+
+
+[FILE:92:manifests/plist.dev]
+%%LIBWPA-ON%%include/wpa_ctrl.h
+%%LIBWPA-ON%%lib/libwpa_client.so
+%%PASN-ON%%lib/libpasn.so
+
+
+[FILE:64:manifests/plist.plugins]
+%%LIBWPA-ON%%lib/libwpa_client.so.2
+%%PASN-ON%%lib/libpasn.so.2
+
+
+[FILE:10493:patches/patch-src_drivers_driver__bsd.c]
+--- src/drivers/driver_bsd.c.orig	2026-12-07 10:10:43 UTC
++++ src/drivers/driver_bsd.c
+@@ -9,11 +9,13 @@
+ 
+ #include "includes.h"
+ #include <sys/ioctl.h>
++#include <sys/param.h>
+ 
+ #include "common.h"
+ #include "driver.h"
+ #include "eloop.h"
+ #include "common/ieee802_11_defs.h"
++#include "common/ieee802_11_common.h"
+ #include "common/wpa_common.h"
+ 
+ #include <ifaddrs.h>
+@@ -293,8 +295,9 @@ bsd_send_mlme_param(void *priv, const u8
+ }
+ 
+ static int
+-bsd_get_iface_flags(struct bsd_driver_data *drv)
++bsd_ctrl_iface(void *priv, int enable)
+ {
++	struct bsd_driver_data *drv = priv;
+ 	struct ifreq ifr;
+ 
+ 	os_memset(&ifr, 0, sizeof(ifr));
+@@ -306,6 +309,33 @@ bsd_get_iface_flags(struct bsd_driver_da
+ 		return -1;
+ 	}
+ 	drv->flags = ifr.ifr_flags;
++
++
++	if (enable) {
++		if (ifr.ifr_flags & IFF_UP)
++			goto nochange;
++		ifr.ifr_flags |= IFF_UP;
++	} else {
++		if (!(ifr.ifr_flags & IFF_UP))
++			goto nochange;
++		ifr.ifr_flags &= ~IFF_UP;
++	}
++
++	if (ioctl(drv->global->sock, SIOCSIFFLAGS, &ifr) < 0) {
++		wpa_printf(MSG_ERROR, "ioctl[SIOCSIFFLAGS]: %s",
++			   strerror(errno));
++		return -1;
++	}
++
++	wpa_printf(MSG_DEBUG, "%s: if %s (changed) enable %d IFF_UP %d ",
++	    __func__, drv->ifname, enable, ((ifr.ifr_flags & IFF_UP) != 0));
++
++	drv->flags = ifr.ifr_flags;
++	return 0;
++
++nochange:
++	wpa_printf(MSG_DEBUG, "%s: if %s (no change) enable %d IFF_UP %d ",
++	    __func__, drv->ifname, enable, ((ifr.ifr_flags & IFF_UP) != 0));
+ 	return 0;
+ }
+ 
+@@ -352,6 +382,20 @@ bsd_set_key(void *priv, struct wpa_drive
+ 	case WPA_ALG_CCMP:
+ 		wk.ik_type = IEEE80211_CIPHER_AES_CCM;
+ 		break;
++#if defined(__FreeBSD_version) && __FreeBSD_version >= 1500027
++	case WPA_ALG_CCMP_256:
++		wk.ik_type = IEEE80211_CIPHER_AES_CCM_256;
++		break;
++	case WPA_ALG_GCMP:
++		wk.ik_type = IEEE80211_CIPHER_AES_GCM_128;
++		break;
++	case WPA_ALG_GCMP_256:
++		wk.ik_type = IEEE80211_CIPHER_AES_GCM_256;
++		break;
++	case WPA_ALG_BIP_CMAC_128:
++		wk.ik_type = IEEE80211_CIPHER_BIP_CMAC_128;
++		break;
++#endif
+ 	default:
+ 		wpa_printf(MSG_ERROR, "%s: unknown alg=%d", __func__, alg);
+ 		return -1;
+@@ -416,13 +460,34 @@ bsd_configure_wpa(void *priv, struct wpa
+ {
+ #ifndef IEEE80211_IOC_APPIE
+ 	static const char *ciphernames[] =
++#if defined(__FreeBSD_version) && __FreeBSD_version >= 1500027
++		{ "WEP", "TKIP", "AES-OCB", "AES-CCM", "CKIP", "NONE",
++		  "AES-CCM-256", "BIP-CMAC-128", "BIP-CMAC-256", "BIP-GMAC-128",
++		  "BIP-GMAC-256", "AES-GCM-128", "AES-GCM-256" };
++#else
+ 		{ "WEP", "TKIP", "AES-OCB", "AES-CCM", "CKIP", "NONE" };
++#endif
++
+ 	int v;
+ 
+ 	switch (params->wpa_group) {
+ 	case WPA_CIPHER_CCMP:
+ 		v = IEEE80211_CIPHER_AES_CCM;
+ 		break;
++#if defined(__FreeBSD_version) && __FreeBSD_version >= 1500027
++	case WPA_CIPHER_CCMP_256:
++		v = IEEE80211_CIPHER_AES_CCM_256;
++		break;
++	case WPA_CIPHER_GCMP:
++		v = IEEE80211_CIPHER_AES_GCM_128;
++		break;
++	case WPA_CIPHER_GCMP_256:
++		v = IEEE80211_CIPHER_AES_GCM_256;
++		break;
++	case WPA_CIPHER_BIP_CMAC_128:
++		v = IEEE80211_CIPHER_BIP_CMAC_128;
++		break;
++#endif
+ 	case WPA_CIPHER_TKIP:
+ 		v = IEEE80211_CIPHER_TKIP;
+ 		break;
+@@ -459,8 +524,18 @@ bsd_configure_wpa(void *priv, struct wpa
+ 	}
+ 
+ 	v = 0;
++#if defined(__FreeBSD_version) && __FreeBSD_version >= 1500027
++	if (params->wpa_pairwise & WPA_CIPHER_BIP_CMAC_128)
++		v |= 1<<IEEE80211_CIPHER_BIP_CMAC_128;
++	if (params->wpa_pairwise & WPA_CIPHER_GCMP)
++		v |= 1<<IEEE80211_CIPHER_AES_GCM_128;
++	if (params->wpa_pairwise & WPA_CIPHER_GCMP_256)
++		v |= 1<<IEEE80211_CIPHER_AES_GCM_256;
+ 	if (params->wpa_pairwise & WPA_CIPHER_CCMP)
+ 		v |= 1<<IEEE80211_CIPHER_AES_CCM;
++	if (params->wpa_pairwise & WPA_CIPHER_CCMP_256)
++		v |= 1<<IEEE80211_CIPHER_AES_CCM_256;
++#endif
+ 	if (params->wpa_pairwise & WPA_CIPHER_TKIP)
+ 		v |= 1<<IEEE80211_CIPHER_TKIP;
+ 	if (params->wpa_pairwise & WPA_CIPHER_NONE)
+@@ -528,7 +603,7 @@ bsd_set_ieee8021x(void *priv, struct wpa
+ 			   __func__);
+ 		return -1;
+ 	}
+-	return 0;
++	return bsd_ctrl_iface(priv, 1);
+ }
+ 
+ static void
+@@ -589,6 +664,9 @@ bsd_set_freq(void *priv, struct hostapd_
+ 		mode = IFM_IEEE80211_11B;
+ 	} else {
+ 		mode =
++#ifdef IFM_IEEE80211_VHT5G
++			freq->vht_enabled ? IFM_IEEE80211_VHT5G :
++#endif
+ 			freq->ht_enabled ? IFM_IEEE80211_11NA :
+ 			IFM_IEEE80211_11A;
+ 	}
+@@ -856,14 +934,18 @@ bsd_wireless_event_receive(int sock, voi
+ 		drv = bsd_get_drvindex(global, ifm->ifm_index);
+ 		if (drv == NULL)
+ 			return;
+-		if ((ifm->ifm_flags & IFF_UP) == 0 &&
+-		    (drv->flags & IFF_UP) != 0) {
++		if (((ifm->ifm_flags & IFF_UP) == 0 ||
++		    (ifm->ifm_flags & IFF_RUNNING) == 0) &&
++		    (drv->flags & IFF_UP) != 0 &&
++		    (drv->flags & IFF_RUNNING) != 0) {
+ 			wpa_printf(MSG_DEBUG, "RTM_IFINFO: Interface '%s' DOWN",
+ 				   drv->ifname);
+ 			wpa_supplicant_event(drv->ctx, EVENT_INTERFACE_DISABLED,
+ 					     NULL);
+ 		} else if ((ifm->ifm_flags & IFF_UP) != 0 &&
+-		    (drv->flags & IFF_UP) == 0) {
++		    (ifm->ifm_flags & IFF_RUNNING) != 0 &&
++		    ((drv->flags & IFF_UP) == 0 ||
++		    (drv->flags & IFF_RUNNING)  == 0)) {
+ 			wpa_printf(MSG_DEBUG, "RTM_IFINFO: Interface '%s' UP",
+ 				   drv->ifname);
+ 			wpa_supplicant_event(drv->ctx, EVENT_INTERFACE_ENABLED,
+@@ -1030,7 +1112,8 @@ bsd_init(struct hostapd_data *hapd, stru
+ 	if (l2_packet_get_own_addr(drv->sock_xmit, params->own_addr))
+ 		goto bad;
+ 
+-	if (bsd_get_iface_flags(drv) < 0)
++	/* mark down during setup */
++	if (bsd_ctrl_iface(drv, 0) < 0)
+ 		goto bad;
+ 
+ 	if (bsd_set_mediaopt(drv, IFM_OMASK, IFM_IEEE80211_HOSTAP) < 0) {
+@@ -1055,12 +1138,13 @@ bsd_deinit(void *priv)
+ {
+ 	struct bsd_driver_data *drv = priv;
+ 
++	if (drv->ifindex != 0)
++		bsd_ctrl_iface(drv, 0);
+ 	if (drv->sock_xmit != NULL)
+ 		l2_packet_deinit(drv->sock_xmit);
+ 	os_free(drv);
+ }
+ 
+-
+ static int
+ bsd_set_sta_authorized(void *priv, const u8 *addr,
+ 		       unsigned int total_flags, unsigned int flags_or,
+@@ -1202,13 +1286,41 @@ handle_read(void *ctx, const u8 *src_add
+ }
+ 
+ static int
++wpa_driver_bsd_set_rsn_wpa_ie(struct bsd_driver_data * drv,
++    struct wpa_driver_associate_params *params, const u8 *ie)
++{
++	int privacy;
++	size_t ie_len = ie[1] ? ie[1] + 2 : 0;
++
++	/* XXX error handling is wrong but unclear what to do... */
++	if (wpa_driver_bsd_set_wpa_ie(drv, ie, ie_len) < 0)
++		return -1;
++
++	privacy = !(params->pairwise_suite == WPA_CIPHER_NONE &&
++	    params->group_suite == WPA_CIPHER_NONE &&
++	    params->key_mgmt_suite == WPA_KEY_MGMT_NONE);
++	wpa_printf(MSG_DEBUG, "%s: set PRIVACY %u", __func__,
++	    privacy);
++
++	if (set80211param(drv, IEEE80211_IOC_PRIVACY, privacy) < 0)
++		return -1;
++
++	if (ie_len &&
++	    set80211param(drv, IEEE80211_IOC_WPA,
++	    ie[0] == WLAN_EID_RSN ? 2 : 1) < 0)
++		return -1;
++
++	return 0;
++}
++
++static int
+ wpa_driver_bsd_associate(void *priv, struct wpa_driver_associate_params *params)
+ {
+ 	struct bsd_driver_data *drv = priv;
+ 	struct ieee80211req_mlme mlme;
+ 	u32 mode;
+-	int privacy;
+ 	int ret = 0;
++	const u8 *wpa_ie, *rsn_ie;
+ 
+ 	wpa_printf(MSG_DEBUG,
+ 		"%s: ssid '%.*s' wpa ie len %u pairwise %u group %u key mgmt %u"
+@@ -1225,7 +1337,10 @@ wpa_driver_bsd_associate(void *priv, str
+ 		mode = 0 /* STA */;
+ 		break;
+ 	case IEEE80211_MODE_IBSS:
++#if 0
+ 		mode = IFM_IEEE80211_IBSS;
++#endif
++		mode = IFM_IEEE80211_ADHOC;
+ 		break;
+ 	case IEEE80211_MODE_AP:
+ 		mode = IFM_IEEE80211_HOSTAP;
+@@ -1254,22 +1369,31 @@ wpa_driver_bsd_associate(void *priv, str
+ 		ret = -1;
+ 	if (wpa_driver_bsd_set_auth_alg(drv, params->auth_alg) < 0)
+ 		ret = -1;
+-	/* XXX error handling is wrong but unclear what to do... */
+-	if (wpa_driver_bsd_set_wpa_ie(drv, params->wpa_ie, params->wpa_ie_len) < 0)
+-		return -1;
+-
+-	privacy = !(params->pairwise_suite == WPA_CIPHER_NONE &&
+-	    params->group_suite == WPA_CIPHER_NONE &&
+-	    params->key_mgmt_suite == WPA_KEY_MGMT_NONE &&
+-	    params->wpa_ie_len == 0);
+-	wpa_printf(MSG_DEBUG, "%s: set PRIVACY %u", __func__, privacy);
+ 
+-	if (set80211param(drv, IEEE80211_IOC_PRIVACY, privacy) < 0)
+-		return -1;
++	if (params->wpa_ie_len) {
++		rsn_ie = get_ie(params->wpa_ie, params->wpa_ie_len,
++		    WLAN_EID_RSN);
++		if (rsn_ie) {
++			if (wpa_driver_bsd_set_rsn_wpa_ie(drv, params,
++			    rsn_ie) < 0)
++				return -1;
++		}
++		else {
++			wpa_ie = get_vendor_ie(params->wpa_ie,
++			    params->wpa_ie_len, WPA_IE_VENDOR_TYPE);
++			if (wpa_ie) {
++				if (wpa_driver_bsd_set_rsn_wpa_ie(drv, params,
++				    wpa_ie) < 0)
++					return -1;
++			}
++		}
++	}
+ 
+-	if (params->wpa_ie_len &&
+-	    set80211param(drv, IEEE80211_IOC_WPA,
+-			  params->wpa_ie[0] == WLAN_EID_RSN ? 2 : 1) < 0)
++	/*
++	 * NB: interface must be marked UP for association
++	 * or scanning (ap_scan=2)
++	 */
++	if (bsd_ctrl_iface(drv, 1) < 0)
+ 		return -1;
+ 
+ 	os_memset(&mlme, 0, sizeof(mlme));
+@@ -1314,11 +1438,8 @@ wpa_driver_bsd_scan(void *priv, struct w
+ 	}
+ 
+ 	/* NB: interface must be marked UP to do a scan */
+-	if (!(drv->flags & IFF_UP)) {
+-		wpa_printf(MSG_DEBUG, "%s: interface is not up, cannot scan",
+-			   __func__);
++	if (bsd_ctrl_iface(drv, 1) < 0)
+ 		return -1;
+-	}
+ 
+ #ifdef IEEE80211_IOC_SCAN_MAX_SSID
+ 	os_memset(&sr, 0, sizeof(sr));
+@@ -1498,6 +1619,12 @@ static int wpa_driver_bsd_capa(struct bs
+ 		drv->capa.enc |= WPA_DRIVER_CAPA_ENC_TKIP;
+ 	if (devcaps.dc_cryptocaps & IEEE80211_CRYPTO_AES_CCM)
+ 		drv->capa.enc |= WPA_DRIVER_CAPA_ENC_CCMP;
++#if defined(__FreeBSD_version) && __FreeBSD_version >= 1500027
++	if (devcaps.dc_cryptocaps & IEEE80211_CRYPTO_AES_GCM_128)
++		drv->capa.enc |= WPA_DRIVER_CAPA_ENC_GCMP;
++	if (devcaps.dc_cryptocaps & IEEE80211_CRYPTO_BIP_CMAC_128)
++		drv->capa.enc |= WPA_DRIVER_CAPA_ENC_BIP;
++#endif
+ 
+ 	if (devcaps.dc_drivercaps & IEEE80211_C_HOSTAP)
+ 		drv->capa.flags |= WPA_DRIVER_FLAGS_AP;
+@@ -1550,6 +1677,8 @@ get80211opmode(struct bsd_driver_data *d
+ 		}
+ 		if (ifmr.ifm_current & IFM_IEEE80211_HOSTAP)
+ 			return IEEE80211_M_HOSTAP;
++		if (ifmr.ifm_current & IFM_IEEE80211_IBSS)
++			return IEEE80211_M_IBSS;
+ 		if (ifmr.ifm_current & IFM_IEEE80211_MONITOR)
+ 			return IEEE80211_M_MONITOR;
+ #ifdef IEEE80211_M_MBSS
+@@ -1611,7 +1740,7 @@ wpa_driver_bsd_init(void *ctx, const cha
+ 		drv->capa.key_mgmt_iftype[i] = drv->capa.key_mgmt;
+ 
+ 	/* Down interface during setup. */
+-	if (bsd_get_iface_flags(drv) < 0)
++	if (bsd_ctrl_iface(drv, 0) < 0)
+ 		goto fail;
+ 
+ 	/* Proven to work, lets go! */
+@@ -1635,6 +1764,9 @@ wpa_driver_bsd_deinit(void *priv)
+ 	if (drv->ifindex != 0 && !drv->if_removed) {
+ 		wpa_driver_bsd_set_wpa(drv, 0);
+ 
++		/* NB: mark interface down */
++		bsd_ctrl_iface(drv, 0);
++
+ 		wpa_driver_bsd_set_wpa_internal(drv, drv->prev_wpa,
+ 						drv->prev_privacy);
+ 
 
 
 [FILE:851:patches/patch-src_drivers_driver__ndis.c]
@@ -439,6 +834,60 @@ sbin/
  		goto fail;
 
 
+[FILE:1791:patches/patch-wpa__supplicant_Makefile]
+--- wpa_supplicant/Makefile.orig	2026-12-07 10:10:43 UTC
++++ wpa_supplicant/Makefile
+@@ -85,11 +85,13 @@ ifndef CONFIG_NO_WPA_PASSPHRASE
+ endif
+ 
+ ifdef CONFIG_BUILD_PASN_SO
+-	install -m 0644 -D libpasn.so $(DESTDIR)/$(LIBDIR)/libpasn.so
++	install -m 0644 -D libpasn.so $(DESTDIR)/$(LIBDIR)/libpasn.so.2
++	ln -s libpasn.so.2 $(DESTDIR)/$(LIBDIR)/libpasn.so
+ endif
+ 
+ ifdef CONFIG_BUILD_WPA_CLIENT_SO
+-	install -m 0644 -D libwpa_client.so $(DESTDIR)/$(LIBDIR)/libwpa_client.so
++	install -m 0644 -D libwpa_client.so $(DESTDIR)/$(LIBDIR)/libwpa_client.so.2
++	ln -s libwpa_client.so.2 $(DESTDIR)/$(LIBDIR)/libwpa_client.so
+ 	install -m 0644 -D ../src/common/wpa_ctrl.h $(DESTDIR)/$(INCDIR)/wpa_ctrl.h
+ endif
+ 	if ls eap_*.so >/dev/null 2>&1; then \
+@@ -140,6 +142,14 @@ OBJS += ../src/utils/os_$(CONFIG_OS).o
+ OBJS_p += ../src/utils/os_$(CONFIG_OS).o
+ OBJS_c += ../src/utils/os_$(CONFIG_OS).o
+ 
++ifdef CONFIG_DRIVER_NDIS
++OBJS += ../src/utils/Packet32.o
++ifdef CONFIG_PRIVSEP
++OBJS += ../src/drivers/driver_ndis.o
++endif
++OBJS_priv += ../src/utils/Packet32.o
++endif
++
+ ifdef CONFIG_WPA_TRACE
+ CFLAGS += -DWPA_TRACE
+ OBJS += ../src/utils/trace.o
+@@ -2105,7 +2115,7 @@ libwpa_client.a: $(LIBCTRL)
+ 
+ libwpa_client.so: $(LIBCTRLSO)
+ 	@$(E) "  CC  $@ ($^)"
+-	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -shared -fPIC $^
++	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -Wl,-soname,$@.2 -shared -fPIC $^
+ 
+ OBJS_wpatest := libwpa_test.o
+ _OBJS_VAR := OBJS_wpatest
+@@ -2383,7 +2393,7 @@ LIBPASNSO += ../src/pasn/pasn_common.c
+ 
+ libpasn.so: $(LIBPASNSO)
+ 	@$(E) "  CC  $@ ($^)"
+-	$(Q)$(CC) $(LDFLAGS) -o $@ $(PASN_CFLAGS) -shared -fPIC $^ -lcrypto $(LIBPASNSO_DEP)
++	$(Q)$(CC) $(LDFLAGS) -o $@ $(PASN_CFLAGS) -Wl,-soname,$@.2 -shared -fPIC $^ -lcrypto $(LIBPASNSO_DEP)
+ 
+ clean: common-clean
+ 	$(MAKE) -C ../src clean
+
+
 [FILE:1148:patches/patch-wpa__supplicant_ctrl__iface__unix.c]
 --- wpa_supplicant/ctrl_iface_unix.c.orig	2026-12-07 10:10:43 UTC
 +++ wpa_supplicant/ctrl_iface_unix.c
@@ -478,6 +927,49 @@ sbin/
  	wpa_msg_register_cb(wpa_supplicant_ctrl_iface_msg_cb);
 
 
+[FILE:1670:patches/patch-wpa__supplicant_main.c]
+--- wpa_supplicant/main.c.orig	2026-12-07 10:10:43 UTC
++++ wpa_supplicant/main.c
+@@ -73,7 +73,11 @@ static void usage(void)
+ 	       "  -c = Configuration file\n"
+ 	       "  -C = ctrl_interface parameter (only used if -c is not)\n"
+ 	       "  -d = increase debugging verbosity (-dd even more)\n"
++#if defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__)
++	       "  -D = driver name (can be multiple drivers: bsd,wired)\n"
++#else
+ 	       "  -D = driver name (can be multiple drivers: nl80211,wext)\n"
++#endif
+ 	       "  -e = entropy file\n"
+ #ifdef CONFIG_DEBUG_FILE
+ 	       "  -f = log output to debug file instead of stdout\n"
+@@ -117,8 +121,12 @@ static void usage(void)
+ 		);
+ 
+ 	printf("example:\n"
++#if defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__)
++               "  wpa_supplicant -Dbsd -iwlan0 -c/etc/wpa_supplicant.conf\n");
++#else
+ 	       "  wpa_supplicant -D%s -iwlan0 -c/etc/wpa_supplicant.conf\n",
+ 	       wpa_drivers[0] ? wpa_drivers[0]->name : "nl80211");
++#endif
+ 	printf("\nIf run without specifying a network interface or control interface, a\n"
+ 	       "configuration file is parsed without starting any operation.\n"
+ 		"This can be used to check whether a configuration file has valid contents.\n");
+@@ -214,6 +222,12 @@ int main(int argc, char *argv[])
+ 
+ 	wpa_supplicant_fd_workaround(1);
+ 
++#if defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__)
++# ifdef CONFIG_DRIVER_NDIS
++	void driver_ndis_init_ops(void);
++	driver_ndis_init_ops();
++# endif /* CONFIG_DRIVER_NDIS */
++#endif
+ 	for (;;) {
+ 		c = getopt(argc, argv,
+ 			   "b:Bc:C:D:de:f:g:G:hi:I:KLMm:No:O:p:P:qsTtuvWx:yz:");
+
+
 [FILE:624:patches/patch-wpa__supplicant_wpa__priv.c]
 --- wpa_supplicant/wpa_priv.c.orig	2026-12-07 10:10:43 UTC
 +++ wpa_supplicant/wpa_priv.c
@@ -507,6 +999,26 @@ sbin/
  
  out2:
  	if (daemonize)
+
+
+[FILE:512:patches/patch-wpa__supplicant_wpa__supplicant.c]
+--- wpa_supplicant/wpa_supplicant.c.orig	2026-12-07 10:10:43 UTC
++++ wpa_supplicant/wpa_supplicant.c
+@@ -8817,12 +8817,14 @@ struct wpa_global * wpa_supplicant_init(
+ 	if (params == NULL)
+ 		return NULL;
+ 
++#if !defined(__FreeBSD__) && !defined(__DragonFly__) && !defined(__NetBSD__)
+ #ifdef CONFIG_DRIVER_NDIS
+ 	{
+ 		void driver_ndis_init_ops(void);
+ 		driver_ndis_init_ops();
+ 	}
+ #endif /* CONFIG_DRIVER_NDIS */
++#endif
+ 
+ #ifndef CONFIG_NO_WPA_MSG
+ 	wpa_msg_register_ifname_cb(wpa_supplicant_msg_ifname_cb);
 
 
 [FILE:9591:files/Packet32.c]
@@ -948,7 +1460,7 @@ extern void PacketCloseAdapter(void *);
 #endif /* _PACKET32_H_ */
 
 
-[FILE:195:files/messages-single.ucl.in]
+[FILE:195:files/messages-primary.ucl.in]
 bsd: {
   type: "install"
   message: <<EOM
@@ -961,7 +1473,7 @@ EOM
 }
 
 
-[FILE:622:files/ntddndis.h]
+[FILE:678:files/ntddndis.h]
 #ifndef _NTDDNDIS_H_
 #define _NTDDNDIS_H_
 
@@ -975,7 +1487,11 @@ EOM
 #define UCHAR uint8_t
 #define LONG int32_t
 #define SHORT int16_t
+#if defined(__FreeBSD__)
+#define CHAR char
+#else
 #define CHAR int8_t
+#endif
 #define ULONGLONG uint64_t
 #define LONGLONG int64_t
 #define BOOLEAN uint8_t
@@ -990,300 +1506,4 @@ typedef char * PCHAR;
 #define OID_802_3_MULTICAST_LIST                0x01010103
 
 #endif /* _NTDDNDIS_H_ */
-
-
-[FILE:778:dragonfly/patch-wpa__supplicant_Makefile]
---- wpa_supplicant/Makefile.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/Makefile
-@@ -140,6 +140,14 @@ OBJS += ../src/utils/os_$(CONFIG_OS).o
- OBJS_p += ../src/utils/os_$(CONFIG_OS).o
- OBJS_c += ../src/utils/os_$(CONFIG_OS).o
- 
-+ifdef CONFIG_DRIVER_NDIS
-+OBJS += ../src/utils/Packet32.o
-+ifdef CONFIG_PRIVSEP
-+OBJS += ../src/drivers/driver_ndis.o
-+endif
-+OBJS_priv += ../src/utils/Packet32.o
-+endif
-+
- ifdef CONFIG_WPA_TRACE
- CFLAGS += -DWPA_TRACE
- OBJS += ../src/utils/trace.o
-@@ -2105,7 +2113,7 @@ libwpa_client.a: $(LIBCTRL)
- 
- libwpa_client.so: $(LIBCTRLSO)
- 	@$(E) "  CC  $@ ($^)"
--	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -shared -fPIC $^
-+	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -Wl,-soname,$@.2 -shared -fPIC $^
- 
- OBJS_wpatest := libwpa_test.o
- _OBJS_VAR := OBJS_wpatest
-
-
-[FILE:876:dragonfly/patch-wpa__supplicant_main.c]
---- wpa_supplicant/main.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/main.c
-@@ -73,7 +73,7 @@ static void usage(void)
- 	       "  -c = Configuration file\n"
- 	       "  -C = ctrl_interface parameter (only used if -c is not)\n"
- 	       "  -d = increase debugging verbosity (-dd even more)\n"
--	       "  -D = driver name (can be multiple drivers: nl80211,wext)\n"
-+	       "  -D = driver name (can be multiple drivers: bsd,wired)\n"
- 	       "  -e = entropy file\n"
- #ifdef CONFIG_DEBUG_FILE
- 	       "  -f = log output to debug file instead of stdout\n"
-@@ -214,6 +214,11 @@ int main(int argc, char *argv[])
- 
- 	wpa_supplicant_fd_workaround(1);
- 
-+#ifdef CONFIG_DRIVER_NDIS
-+	void driver_ndis_init_ops(void);
-+	driver_ndis_init_ops();
-+#endif /* CONFIG_DRIVER_NDIS */
-+
- 	for (;;) {
- 		c = getopt(argc, argv,
- 			   "b:Bc:C:D:de:f:g:G:hi:I:KLMm:No:O:p:P:qsTtuvWx:yz:");
-
-
-[FILE:457:dragonfly/patch-wpa__supplicant_wpa__supplicant.c]
---- wpa_supplicant/wpa_supplicant.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/wpa_supplicant.c
-@@ -8817,13 +8817,6 @@ struct wpa_global * wpa_supplicant_init(
- 	if (params == NULL)
- 		return NULL;
- 
--#ifdef CONFIG_DRIVER_NDIS
--	{
--		void driver_ndis_init_ops(void);
--		driver_ndis_init_ops();
--	}
--#endif /* CONFIG_DRIVER_NDIS */
--
- #ifndef CONFIG_NO_WPA_MSG
- 	wpa_msg_register_ifname_cb(wpa_supplicant_msg_ifname_cb);
- #endif /* CONFIG_NO_WPA_MSG */
-
-
-[FILE:778:freebsd/patch-wpa__supplicant_Makefile]
---- wpa_supplicant/Makefile.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/Makefile
-@@ -140,6 +140,14 @@ OBJS += ../src/utils/os_$(CONFIG_OS).o
- OBJS_p += ../src/utils/os_$(CONFIG_OS).o
- OBJS_c += ../src/utils/os_$(CONFIG_OS).o
- 
-+ifdef CONFIG_DRIVER_NDIS
-+OBJS += ../src/utils/Packet32.o
-+ifdef CONFIG_PRIVSEP
-+OBJS += ../src/drivers/driver_ndis.o
-+endif
-+OBJS_priv += ../src/utils/Packet32.o
-+endif
-+
- ifdef CONFIG_WPA_TRACE
- CFLAGS += -DWPA_TRACE
- OBJS += ../src/utils/trace.o
-@@ -2105,7 +2113,7 @@ libwpa_client.a: $(LIBCTRL)
- 
- libwpa_client.so: $(LIBCTRLSO)
- 	@$(E) "  CC  $@ ($^)"
--	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -shared -fPIC $^
-+	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -Wl,-soname,$@.2 -shared -fPIC $^
- 
- OBJS_wpatest := libwpa_test.o
- _OBJS_VAR := OBJS_wpatest
-
-
-[FILE:876:freebsd/patch-wpa__supplicant_main.c]
---- wpa_supplicant/main.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/main.c
-@@ -73,7 +73,7 @@ static void usage(void)
- 	       "  -c = Configuration file\n"
- 	       "  -C = ctrl_interface parameter (only used if -c is not)\n"
- 	       "  -d = increase debugging verbosity (-dd even more)\n"
--	       "  -D = driver name (can be multiple drivers: nl80211,wext)\n"
-+	       "  -D = driver name (can be multiple drivers: bsd,wired)\n"
- 	       "  -e = entropy file\n"
- #ifdef CONFIG_DEBUG_FILE
- 	       "  -f = log output to debug file instead of stdout\n"
-@@ -214,6 +214,11 @@ int main(int argc, char *argv[])
- 
- 	wpa_supplicant_fd_workaround(1);
- 
-+#ifdef CONFIG_DRIVER_NDIS
-+	void driver_ndis_init_ops(void);
-+	driver_ndis_init_ops();
-+#endif /* CONFIG_DRIVER_NDIS */
-+
- 	for (;;) {
- 		c = getopt(argc, argv,
- 			   "b:Bc:C:D:de:f:g:G:hi:I:KLMm:No:O:p:P:qsTtuvWx:yz:");
-
-
-[FILE:457:freebsd/patch-wpa__supplicant_wpa__supplicant.c]
---- wpa_supplicant/wpa_supplicant.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/wpa_supplicant.c
-@@ -8817,13 +8817,6 @@ struct wpa_global * wpa_supplicant_init(
- 	if (params == NULL)
- 		return NULL;
- 
--#ifdef CONFIG_DRIVER_NDIS
--	{
--		void driver_ndis_init_ops(void);
--		driver_ndis_init_ops();
--	}
--#endif /* CONFIG_DRIVER_NDIS */
--
- #ifndef CONFIG_NO_WPA_MSG
- 	wpa_msg_register_ifname_cb(wpa_supplicant_msg_ifname_cb);
- #endif /* CONFIG_NO_WPA_MSG */
-
-
-[FILE:778:netbsd/patch-wpa__supplicant_Makefile]
---- wpa_supplicant/Makefile.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/Makefile
-@@ -140,6 +140,14 @@ OBJS += ../src/utils/os_$(CONFIG_OS).o
- OBJS_p += ../src/utils/os_$(CONFIG_OS).o
- OBJS_c += ../src/utils/os_$(CONFIG_OS).o
- 
-+ifdef CONFIG_DRIVER_NDIS
-+OBJS += ../src/utils/Packet32.o
-+ifdef CONFIG_PRIVSEP
-+OBJS += ../src/drivers/driver_ndis.o
-+endif
-+OBJS_priv += ../src/utils/Packet32.o
-+endif
-+
- ifdef CONFIG_WPA_TRACE
- CFLAGS += -DWPA_TRACE
- OBJS += ../src/utils/trace.o
-@@ -2105,7 +2113,7 @@ libwpa_client.a: $(LIBCTRL)
- 
- libwpa_client.so: $(LIBCTRLSO)
- 	@$(E) "  CC  $@ ($^)"
--	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -shared -fPIC $^
-+	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -Wl,-soname,$@.2 -shared -fPIC $^
- 
- OBJS_wpatest := libwpa_test.o
- _OBJS_VAR := OBJS_wpatest
-
-
-[FILE:876:netbsd/patch-wpa__supplicant_main.c]
---- wpa_supplicant/main.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/main.c
-@@ -73,7 +73,7 @@ static void usage(void)
- 	       "  -c = Configuration file\n"
- 	       "  -C = ctrl_interface parameter (only used if -c is not)\n"
- 	       "  -d = increase debugging verbosity (-dd even more)\n"
--	       "  -D = driver name (can be multiple drivers: nl80211,wext)\n"
-+	       "  -D = driver name (can be multiple drivers: bsd,wired)\n"
- 	       "  -e = entropy file\n"
- #ifdef CONFIG_DEBUG_FILE
- 	       "  -f = log output to debug file instead of stdout\n"
-@@ -214,6 +214,11 @@ int main(int argc, char *argv[])
- 
- 	wpa_supplicant_fd_workaround(1);
- 
-+#ifdef CONFIG_DRIVER_NDIS
-+	void driver_ndis_init_ops(void);
-+	driver_ndis_init_ops();
-+#endif /* CONFIG_DRIVER_NDIS */
-+
- 	for (;;) {
- 		c = getopt(argc, argv,
- 			   "b:Bc:C:D:de:f:g:G:hi:I:KLMm:No:O:p:P:qsTtuvWx:yz:");
-
-
-[FILE:457:netbsd/patch-wpa__supplicant_wpa__supplicant.c]
---- wpa_supplicant/wpa_supplicant.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/wpa_supplicant.c
-@@ -8817,13 +8817,6 @@ struct wpa_global * wpa_supplicant_init(
- 	if (params == NULL)
- 		return NULL;
- 
--#ifdef CONFIG_DRIVER_NDIS
--	{
--		void driver_ndis_init_ops(void);
--		driver_ndis_init_ops();
--	}
--#endif /* CONFIG_DRIVER_NDIS */
--
- #ifndef CONFIG_NO_WPA_MSG
- 	wpa_msg_register_ifname_cb(wpa_supplicant_msg_ifname_cb);
- #endif /* CONFIG_NO_WPA_MSG */
-
-
-[FILE:778:midnightbsd/patch-wpa__supplicant_Makefile]
---- wpa_supplicant/Makefile.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/Makefile
-@@ -140,6 +140,14 @@ OBJS += ../src/utils/os_$(CONFIG_OS).o
- OBJS_p += ../src/utils/os_$(CONFIG_OS).o
- OBJS_c += ../src/utils/os_$(CONFIG_OS).o
- 
-+ifdef CONFIG_DRIVER_NDIS
-+OBJS += ../src/utils/Packet32.o
-+ifdef CONFIG_PRIVSEP
-+OBJS += ../src/drivers/driver_ndis.o
-+endif
-+OBJS_priv += ../src/utils/Packet32.o
-+endif
-+
- ifdef CONFIG_WPA_TRACE
- CFLAGS += -DWPA_TRACE
- OBJS += ../src/utils/trace.o
-@@ -2105,7 +2113,7 @@ libwpa_client.a: $(LIBCTRL)
- 
- libwpa_client.so: $(LIBCTRLSO)
- 	@$(E) "  CC  $@ ($^)"
--	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -shared -fPIC $^
-+	$(Q)$(CC) $(LDFLAGS) -o $@ $(CFLAGS) -Wl,-soname,$@.2 -shared -fPIC $^
- 
- OBJS_wpatest := libwpa_test.o
- _OBJS_VAR := OBJS_wpatest
-
-
-[FILE:876:midnightbsd/patch-wpa__supplicant_main.c]
---- wpa_supplicant/main.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/main.c
-@@ -73,7 +73,7 @@ static void usage(void)
- 	       "  -c = Configuration file\n"
- 	       "  -C = ctrl_interface parameter (only used if -c is not)\n"
- 	       "  -d = increase debugging verbosity (-dd even more)\n"
--	       "  -D = driver name (can be multiple drivers: nl80211,wext)\n"
-+	       "  -D = driver name (can be multiple drivers: bsd,wired)\n"
- 	       "  -e = entropy file\n"
- #ifdef CONFIG_DEBUG_FILE
- 	       "  -f = log output to debug file instead of stdout\n"
-@@ -214,6 +214,11 @@ int main(int argc, char *argv[])
- 
- 	wpa_supplicant_fd_workaround(1);
- 
-+#ifdef CONFIG_DRIVER_NDIS
-+	void driver_ndis_init_ops(void);
-+	driver_ndis_init_ops();
-+#endif /* CONFIG_DRIVER_NDIS */
-+
- 	for (;;) {
- 		c = getopt(argc, argv,
- 			   "b:Bc:C:D:de:f:g:G:hi:I:KLMm:No:O:p:P:qsTtuvWx:yz:");
-
-
-[FILE:457:midnightbsd/patch-wpa__supplicant_wpa__supplicant.c]
---- wpa_supplicant/wpa_supplicant.c.orig	2026-12-07 10:10:43 UTC
-+++ wpa_supplicant/wpa_supplicant.c
-@@ -8817,13 +8817,6 @@ struct wpa_global * wpa_supplicant_init(
- 	if (params == NULL)
- 		return NULL;
- 
--#ifdef CONFIG_DRIVER_NDIS
--	{
--		void driver_ndis_init_ops(void);
--		driver_ndis_init_ops();
--	}
--#endif /* CONFIG_DRIVER_NDIS */
--
- #ifndef CONFIG_NO_WPA_MSG
- 	wpa_msg_register_ifname_cb(wpa_supplicant_msg_ifname_cb);
- #endif /* CONFIG_NO_WPA_MSG */
 
