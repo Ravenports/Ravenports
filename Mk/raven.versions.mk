@@ -129,9 +129,9 @@ MYSQL_mariadb-BE_VERSION=	13.2.1		# Bleeding Edge
 
 PHP_DEFAULT?=		8.5
 
-PHP_8.4_VERSION=	8.4.28
-PHP_8.5_VERSION=	8.5.13
-PHP_8.6_VERSION=	8.6.0
+PHP_8.4_VERSION=	8.4.29
+PHP_8.5_VERSION=	8.5.14
+PHP_8.6_VERSION=	8.6.1
 
 #-------------------------------------------------------------------------
 # Ravenports system root versions per platform
