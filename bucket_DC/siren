@@ -2,7 +2,7 @@
 
 NAMEBASE=		siren
 VERSION=		0.11
-REVISION=		1
+REVISION=		2
 KEYWORDS=		audio
 VARIANTS=		std
 SDESC[std]=		Text-based audio player
@@ -63,8 +63,13 @@ CONFIGURE_ARGS=		aac=no
 
 CFLAGS=			-I{{NCURSESINC}}
 
+post-install:
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/siren
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/lib/siren/ip/*.so
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/lib/siren/op/*.so
+
 post-extract:
-	${REINPLACE_CMD} -e 's|-lcurses|-lncurses -ltinfo|' ${WRKSRC}/configure
+	${REINPLACE_CMD} -e 's|-lcurses|-lncurses|' ${WRKSRC}/configure
 
 [FILE:210:descriptions/desc.primary]
 Siren is a text-based audio player for UNIX-like operating systems.

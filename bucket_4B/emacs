@@ -2,6 +2,7 @@
 
 NAMEBASE=		emacs
 VERSION=		31.1
+REVISION=		1
 KEYWORDS=		editors
 VARIANTS=		std desktop
 SDESC[desktop]=		GNU Emacs text editor with X11 support
@@ -4698,9 +4699,9 @@ share/emacs/info/
 
 
 [FILE:543:patches/patch-Makefile.in]
---- Makefile.in.orig	2025-03-22 16:49:03 UTC
+--- Makefile.in.orig	2026-07-07 12:37:38 UTC
 +++ Makefile.in
-@@ -730,7 +730,7 @@ install-arch-indep: lisp install-info in
+@@ -722,7 +722,7 @@ install-arch-indep: lisp install-info in
  	  printf 'Copying %s to %s...\n' "$$dir" "$$dest" ; \
  	  (cd $${dir}; tar -chf - . ) \
  	    | (cd "$${dest}"; umask 022; \
@@ -4711,10 +4712,10 @@ share/emacs/info/
  	      rm -f "$${dest}/refcards"/*.aux "$${dest}/refcards"/*.dvi; \
 
 
-[FILE:2175:patches/patch-configure]
---- configure.orig	2025-08-14 08:10:17 UTC
+[FILE:1359:patches/patch-configure]
+--- configure.orig	2026-08-24 09:38:19 UTC
 +++ configure
-@@ -8762,7 +8762,7 @@ case "${canonical}" in
+@@ -9111,7 +9111,7 @@ case "${canonical}" in
    ;;
  
    ## FreeBSD ports
@@ -4723,7 +4724,7 @@ share/emacs/info/
      opsys=freebsd
    ;;
  
-@@ -8787,9 +8787,9 @@ case "${canonical}" in
+@@ -9136,9 +9136,9 @@ case "${canonical}" in
    ;;
  
    ## Apple Darwin / macOS
@@ -4735,19 +4736,7 @@ share/emacs/info/
        i[3456]86-* | x86_64-* | arm-* | aarch64-* )  ;;
        * )            unported=yes ;;
      esac
-@@ -30457,9 +30457,9 @@ case "$opsys$REALLY_ANDROID" in
-   ##  The ncurses library has been moved out of the System framework in
-   ##  Mac OS X 10.2.  So if configure detects it, set the command-line
-   ##  option to use it.
--  darwin) LIBS_TERMCAP="-lncurses" ;;
-+  darwin) LIBS_TERMCAP="-lncurses -ltinfo" ;;
- 
--  gnu*) test -z "$LIBS_TERMCAP" && LIBS_TERMCAP="-lncurses" ;;
-+  gnu*) LIBS_TERMCAP="-lncurses -ltinfo" ;;
- 
-   freebsd)
-     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether FreeBSD is new enough to use terminfo" >&5
-@@ -30474,10 +30474,6 @@ else $as_nop
+@@ -32669,10 +32669,6 @@ else case e in #(
  int
  main (void)
  {
@@ -4758,16 +4747,7 @@ share/emacs/info/
    ;
    return 0;
  }
-@@ -30497,7 +30493,7 @@ fi
- printf "%s\n" "$emacs_cv_freebsd_terminfo" >&6; }
- 
-     if test $emacs_cv_freebsd_terminfo = yes; then
--      LIBS_TERMCAP="-lncurses"
-+      LIBS_TERMCAP="-lncurses -ltinfo"
-     else
-       TERMINFO=no
-       LIBS_TERMCAP="-ltermcap"
-@@ -30512,7 +30508,7 @@ printf "%s\n" "$emacs_cv_freebsd_terminf
+@@ -32709,7 +32705,7 @@ printf "%s\n" "$emacs_cv_freebsd_terminf
      LIBS_TERMCAP=
      ;;
  
@@ -4776,19 +4756,19 @@ share/emacs/info/
      # NetBSD versions prior to 6.0 lack native terminfo, but have a
      # tputs() built on top of termcap in these libraries. Use native
      # termcap instead in this case. NetBSD >= 6.0 has native terminfo
-@@ -30523,7 +30519,7 @@ printf "%s\n" "$emacs_cv_freebsd_terminf
+@@ -32720,7 +32716,7 @@ printf "%s\n" "$emacs_cv_freebsd_terminf
      fi
      ;;
  
 -  openbsd | dragonfly) LIBS_TERMCAP="-lncurses" ;;
-+  openbsd | dragonfly | netbsd) LIBS_TERMCAP="-lncurses -ltinfo" ;;
++  openbsd | dragonfly | netbsd) LIBS_TERMCAP="-lncurses" ;;
  
    ## hpux: Make sure we get select from libc rather than from libcurses
    ##  because libcurses on HPUX 10.10 has a broken version of select.
 
 
 [FILE:324:patches/patch-src_inotify.c]
---- src/inotify.c.orig	2025-01-04 11:05:30 UTC
+--- src/inotify.c.orig	2026-07-07 12:37:38 UTC
 +++ src/inotify.c
 @@ -30,6 +30,9 @@ along with GNU Emacs.  If not, see <http
  
@@ -4803,7 +4783,7 @@ share/emacs/info/
 
 
 [FILE:253:patches/patch-src_process.h]
---- src/process.h.orig	2025-01-04 11:05:30 UTC
+--- src/process.h.orig	2026-07-07 12:37:39 UTC
 +++ src/process.h
 @@ -24,6 +24,9 @@ along with GNU Emacs.  If not, see <http
  #endif

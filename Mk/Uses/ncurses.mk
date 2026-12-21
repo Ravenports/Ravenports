@@ -2,7 +2,7 @@
 #
 # Feature:	ncurses
 # Usage:	USES=ncurses
-# Valid ARGS:	buildrun (default, implicit), build
+# Valid ARGS:	buildrun (default, implicit), build, tinfo
 #
 # The makefile sets the following variables:
 # NCURSESBASE		- ${LOCALBASE}
@@ -15,7 +15,11 @@
 # BUILD_DEPENDS+=       ncurses:dev:std
 # BUILDRUN_DEPENDS+=	ncurses:terminfo:std
 #.if {ncurses_ARGS:Nbuild}
+#  .if {ncurses_ARGS:Mtinfo}
+# BUILDRUN_DEPENDS+=	ncurses:tinfo:std
+#  .else
 # BUILDRUN_DEPENDS+=	ncurses:primary:std
+#  .endif
 #.endif
 # -----------------------------------------------
 

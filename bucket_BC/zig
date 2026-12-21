@@ -2,6 +2,7 @@
 
 NAMEBASE=		zig
 VERSION=		0.17.1
+REVISION=		1
 KEYWORDS=		devel lang
 VARIANTS=		std
 SDESC[std]=		Programming language
@@ -30,7 +31,7 @@ BUILD_DEPENDS=		clang22:compiler:std
 			llvm22:dev:std
 BUILDRUN_DEPENDS=	clang22:dynlibs:std
 
-USES=			cmake ncurses execinfo zlib
+USES=			cmake ncurses:tinfo execinfo zlib
 GNOME_COMPONENTS=	libxml2
 
 LICENSE=		MIT:primary
@@ -328,9 +329,9 @@ share/doc/zig/langref.html
 
 
 [FILE:2150:patches/patch-build.zig]
---- build.zig.orig	2026-10-01 22:02:33 UTC
+--- build.zig.orig	2026-11-02 21:41:32 UTC
 +++ build.zig
-@@ -1001,6 +1001,7 @@ fn addCmakeCfgOptionsToExe(
+@@ -1006,6 +1006,7 @@ fn addCmakeCfgOptionsToExe(
                      else => |e| return e,
                  };
                  mod.linkSystemLibrary("unwind", .{});
@@ -338,7 +339,7 @@ share/doc/zig/langref.html
              },
              .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos => {
                  mod.link_libcpp = true;
-@@ -1008,20 +1009,10 @@ fn addCmakeCfgOptionsToExe(
+@@ -1013,20 +1014,10 @@ fn addCmakeCfgOptionsToExe(
              .windows => {
                  if (target.abi != .msvc) mod.link_libcpp = true;
              },
@@ -366,7 +367,7 @@ share/doc/zig/langref.html
 
 
 [FILE:2583:patches/patch-lib_std_zig_LibCInstallation.zig]
---- lib/std/zig/LibCInstallation.zig.orig	2026-10-01 22:02:33 UTC
+--- lib/std/zig/LibCInstallation.zig.orig	2026-11-02 21:41:32 UTC
 +++ lib/std/zig/LibCInstallation.zig
 @@ -1012,23 +1012,29 @@ pub fn resolveCrtPaths(
  

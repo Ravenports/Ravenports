@@ -2,6 +2,7 @@
 
 NAMEBASE=		qemu
 VERSION=		11.2.0
+REVISION=		1
 KEYWORDS=		emulators
 VARIANTS=		std
 SDESC[std]=		Fast CPU emulator and virtualizer for x86 platform
@@ -109,16 +110,10 @@ post-install:
 		${STAGEDIR}${PREFIX}/etc
 	${INSTALL_SCRIPT} ${FILESDIR}/qemu-ifdown.sample \
 		${STAGEDIR}${PREFIX}/etc
+	# don't strip .img files or anything in share/qemu
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/qemu-*
-	${STRIP_CMD} ${STAGEDIR}${PREFIX}/share/qemu/palcode-clipper
-	${STRIP_CMD} ${STAGEDIR}${PREFIX}/share/qemu/hppa-firmware.img
 	# remove whatever is in /var
 	${RM} -r ${STAGEDIR}/var
-	# (cd ${WRKSRC} && ${COPYTREE_SHARE} docs ${STAGEDIR}${STD_DOCDIR}/)
-	# remove sphinx leftovers
-	# ${RM} -r ${STAGEDIR}${STD_DOCDIR}/docs/sphinx
-	# remove empty directories
-	# ${RMDIR} ${STAGEDIR}${STD_DOCDIR}/_sources
 
 pre-configure-dragonfly:
 	# On dragonfly, userland programs can't include <sys/disk.h>
@@ -359,7 +354,7 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
 
 
 [FILE:831:patches/patch-bsd-user_freebsd_os-sys.c]
---- bsd-user/freebsd/os-sys.c.orig	2026-11-30 18:05:44 UTC
+--- bsd-user/freebsd/os-sys.c.orig	2026-12-18 03:11:02 UTC
 +++ bsd-user/freebsd/os-sys.c
 @@ -426,7 +426,9 @@ static abi_long do_freebsd_sysctl_oid(CP
              switch (snamep[1]) {
@@ -383,10 +378,10 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
                  h2g_old_sysctl(holdp, &holdlen, kind);
 
 
-[FILE:2904:patches/patch-meson.build]
---- meson.build.orig	2026-11-30 18:05:45 UTC
+[FILE:1412:patches/patch-meson.build]
+--- meson.build.orig	2026-12-18 03:11:03 UTC
 +++ meson.build
-@@ -52,8 +52,8 @@ qemu_icondir = get_option('datadir') / '
+@@ -53,8 +53,8 @@ qemu_icondir = get_option('datadir') / '
  genh = []
  qapi_trace_events = []
  
@@ -397,7 +392,7 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
  supported_cpus = ['ppc64', 's390x', 'riscv64', 'x86_64',
    'aarch64', 'loongarch64', 'sparc64', 'wasm64']
  
-@@ -252,7 +252,7 @@ have_tools = get_option('tools') \
+@@ -257,7 +257,7 @@ have_tools = get_option('tools') \
    .allowed()
  have_ga = get_option('guest_agent') \
    .disable_auto_if(not have_system and not have_tools) \
@@ -406,7 +401,7 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
             error_message: 'unsupported OS for QEMU guest agent') \
    .allowed()
  have_block = have_system or have_tools
-@@ -915,7 +915,7 @@ if get_option('nitro').allowed() and hos
+@@ -924,7 +924,7 @@ if get_option('nitro').allowed() and hos
  endif
  
  nvmm = not_found
@@ -415,38 +410,10 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
    nvmm = cc.find_library('nvmm', required: get_option('nvmm'))
    if nvmm.found()
      accelerators += 'CONFIG_NVMM'
-@@ -1526,7 +1526,7 @@ if have_system and get_option('curses').
-       return 0;
-     }'''
- 
--  curses_dep_list = host_os == 'windows' ? ['ncurses', 'ncursesw'] : ['ncursesw']
-+  curses_dep_list = host_os == 'windows' ? ['ncurses', 'ncursesw'] : ['ncurses']
-   curses = dependency(curses_dep_list,
-                       required: false,
-                       method: 'pkg-config')
-@@ -1549,14 +1549,15 @@ if have_system and get_option('curses').
-       has_curses_h = cc.has_header('curses.h', args: curses_compile_args)
-     endif
-     if has_curses_h
--      curses_libname_list = (host_os == 'windows' ? ['pdcurses'] : ['ncursesw', 'cursesw'])
-+      libtinfo = cc.find_library('tinfo', required: false, static: enable_static)
-+      curses_libname_list = (host_os == 'windows' ? ['pdcurses'] : ['ncurses'])
-       foreach curses_libname : curses_libname_list
-         libcurses = cc.find_library(curses_libname,
-                                     required: false)
-         if libcurses.found()
--          if cc.links(curses_test, args: curses_compile_args, dependencies: libcurses)
-+          if cc.links(curses_test, args: curses_compile_args, dependencies: [libcurses, libtinfo])
-             curses = declare_dependency(compile_args: curses_compile_args,
--                                        dependencies: [libcurses])
-+                                        dependencies: [libcurses, libtinfo])
-             break
-           else
-             msg = 'curses library not usable'
 
 
 [FILE:454:patches/patch-net_tap-bsd.c]
---- net/tap-bsd.c.orig	2026-11-30 18:05:45 UTC
+--- net/tap-bsd.c.orig	2026-12-18 03:11:03 UTC
 +++ net/tap-bsd.c
 @@ -30,9 +30,16 @@
  
@@ -468,7 +435,7 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
 
 
 [FILE:828:patches/patch-roms_u-boot_include_compiler.h]
---- roms/u-boot/include/compiler.h.orig	2026-11-30 18:06:49 UTC
+--- roms/u-boot/include/compiler.h.orig	2026-12-18 03:11:55 UTC
 +++ roms/u-boot/include/compiler.h
 @@ -14,6 +14,7 @@
      defined(__NetBSD__)  || \
@@ -494,7 +461,7 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
 
 
 [FILE:311:patches/patch-roms_u-boot_lib_bch.c]
---- roms/u-boot/lib/bch.c.orig	2026-11-30 18:06:49 UTC
+--- roms/u-boot/lib/bch.c.orig	2026-12-18 03:11:55 UTC
 +++ roms/u-boot/lib/bch.c
 @@ -63,7 +63,7 @@
  #include <linux/bitops.h>
@@ -508,7 +475,7 @@ share/locale/zh_CN/LC_MESSAGES/qemu.mo
 
 
 [FILE:351:patches/patch-util_meson.build]
---- util/meson.build.orig	2026-11-30 18:05:45 UTC
+--- util/meson.build.orig	2026-12-18 03:11:03 UTC
 +++ util/meson.build
 @@ -12,7 +12,7 @@ if host_os != 'windows'
      util_ss.add(files('mmap-alloc.c'))
@@ -701,7 +668,7 @@ exec true
 
 
 [FILE:327:dragonfly/patch-hw-ppc_newworld.c]
---- hw/ppc/mac_newworld.c.orig	2026-08-27 12:23:32 UTC
+--- hw/ppc/mac_newworld.c.orig	2026-12-18 03:11:03 UTC
 +++ hw/ppc/mac_newworld.c
 @@ -76,6 +76,11 @@
  #include "hw/core/sysbus.h"
@@ -718,7 +685,7 @@ exec true
 
 
 [FILE:334:dragonfly/patch-hw_ppc_mac__oldworld.c]
---- hw/ppc/mac_oldworld.c.orig	2026-08-27 12:23:32 UTC
+--- hw/ppc/mac_oldworld.c.orig	2026-12-18 03:11:03 UTC
 +++ hw/ppc/mac_oldworld.c
 @@ -67,6 +67,11 @@
  
@@ -735,7 +702,7 @@ exec true
 
 
 [FILE:844:dragonfly/patch-util_coroutine-ucontext.c]
---- util/coroutine-ucontext.c.orig	2026-08-27 12:23:32 UTC
+--- util/coroutine-ucontext.c.orig	2026-12-18 03:11:03 UTC
 +++ util/coroutine-ucontext.c
 @@ -160,7 +160,15 @@ static void coroutine_trampoline(int i0,
      co = &self->base;

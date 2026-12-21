@@ -2,6 +2,7 @@
 
 NAMEBASE=		avrdude
 VERSION=		8.3
+REVISION=		1
 KEYWORDS=		devel
 VARIANTS=		std
 SDESC[std]=		AVR Downloader Updater
@@ -22,9 +23,19 @@ OPTIONS_STANDARD=	none
 
 USES=			cmake readline libtool ncurses
 
+LICENSE=		GPLv2+:primary
+LICENSE_TERMS=		primary:{{WRKDIR}}/TERMS
+LICENSE_FILE=		GPLv2+:{{WRKSRC}}/COPYING
+LICENSE_AWK=		TERMS:"avrdude_h"
+LICENSE_SOURCE=		TERMS:{{WRKSRC}}/src/avrdude.h
+LICENSE_SCHEME=		solo
+
 FPC_EQUIVALENT=		devel/avrdude
 
 VAR_OPSYS[sunos]=	LDFLAGS=-lsocket
+
+post-install:
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/avrdude
 
 [FILE:452:descriptions/desc.primary]
 AVRDUDE - AVR Downloader Uploader - is a program for downloading and uploading t

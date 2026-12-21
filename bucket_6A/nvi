@@ -2,7 +2,7 @@
 
 NAMEBASE=		nvi
 VERSION=		1.81.6
-REVISION=		6
+REVISION=		7
 KEYWORDS=		editors
 VARIANTS=		std
 SDESC[std]=		Berkeley nvi with additional features
@@ -58,7 +58,6 @@ post-extract:
 	# disable shared iconv and ncurses
 	${RM} ${LOCALBASE}/lib/libiconv.so
 	${RM} ${LOCALBASE}/lib/libncurses.so
-	${RM} ${LOCALBASE}/lib/libtinfo.so
 	${RM} ${LOCALBASE}/db4/lib/libdb.so
 
 [FILE:258:descriptions/desc.primary]
@@ -163,7 +162,7 @@ share/man/man1/
 
 
 [FILE:6300:patches/patch-common_conv.c]
---- common/conv.c.orig	2025-07-04 16:57:38 UTC
+--- common/conv.c.orig	2007-11-18 16:41:42 UTC
 +++ common/conv.c
 @@ -61,29 +61,6 @@ raw2int(SCR *sp, const char * str, ssize
  }
@@ -511,7 +510,7 @@ Ignore LANG=C or any value of LANG.  It was causing exit messages of
  
 
 
-[FILE:4717:patches/patch-dist_configure]
+[FILE:3789:patches/patch-dist_configure]
 --- dist/configure.orig	2007-11-18 16:43:54 UTC
 +++ dist/configure
 @@ -21142,7 +21142,7 @@ fi
@@ -523,30 +522,9 @@ Ignore LANG=C or any value of LANG.  It was causing exit messages of
  else
  	LRscript='s/^\(.*\)/-L\1 /'
  fi
-@@ -23510,7 +23510,7 @@ fi
- 	CPPFLAGS="$CURSCPPFLAGS $CPPFLAGS"
- 
- 	if test "$vi_cv_widechar" = "yes"; then
--	    for vi_cv_curses in ncurses ncursesw curses; do
-+	    for vi_cv_curses in "ncurses -ltinfo" curses; do
- 		as_ac_Lib=`echo "ac_cv_lib_$vi_cv_curses''_waddnwstr" | $as_tr_sh`
- { echo "$as_me:$LINENO: checking for waddnwstr in -l$vi_cv_curses" >&5
- echo $ECHO_N "checking for waddnwstr in -l$vi_cv_curses... $ECHO_C" >&6; }
-@@ -23581,7 +23581,7 @@ fi
- 		vi_cv_curses=unknown
- 	    done
- 	else
--	    for vi_cv_curses in ncurses ncursesw curses; do
-+	    for vi_cv_curses in "ncurses -ltinfo" curses; do
- 		as_ac_Lib=`echo "ac_cv_lib_$vi_cv_curses''_initscr" | $as_tr_sh`
- { echo "$as_me:$LINENO: checking for initscr in -l$vi_cv_curses" >&5
- echo $ECHO_N "checking for initscr in -l$vi_cv_curses... $ECHO_C" >&6; }
-@@ -23655,9 +23655,9 @@ fi
- 
- 	if test "$vi_cv_curses" != "unknown"; then
+@@ -23657,7 +23657,7 @@ fi
  	    CURSHEADER=curses.h
--	    if test "$vi_cv_curses" = "ncurses"; then
-+	    if test "$vi_cv_curses" = "ncurses -ltinfo"; then
+ 	    if test "$vi_cv_curses" = "ncurses"; then
  
 -for ac_header in ncurses.h
 +for ac_header in ncurses.h ncurses/ncurses.h

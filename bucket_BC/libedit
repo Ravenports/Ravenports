@@ -2,7 +2,7 @@
 
 NAMEBASE=		libedit
 VERSION=		20260512-3.1
-REVISION=		1
+REVISION=		2
 KEYWORDS=		devel
 VARIANTS=		std
 SDESC[std]=		Command line editor library
@@ -32,19 +32,15 @@ LICENSE_SCHEME=		solo
 FPC_EQUIVALENT=		devel/libedit
 
 MUST_CONFIGURE=		gnu
-CONFIGURE_ARGS=		--enable-widec
 CONFIGURE_ENV=		ac_cv_path_NROFF={{LOCALBASE}}/bin/nroff
 
 INSTALL_TARGET=		install-strip
 SOVERSION=		0.0.78
 
 CPPFLAGS=		-I{{NCURSESINC}}
-LDFLAGS=		-L{{NCURSESLIB}}
 
 post-patch:
 	${REINPLACE_CMD} -e '/EXAMPLES_DIR =/d' ${WRKSRC}/Makefile.in
-	${REINPLACE_CMD} -e 's|LIBS="-lncurses |LIBS="-lncurses -ltinfo |'\
-		${WRKSRC}/configure
 
 post-install:
 	${INSTALL_DATA} ${WRKSRC}/src/filecomplete.h \

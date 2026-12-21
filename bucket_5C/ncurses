@@ -2,6 +2,7 @@
 
 NAMEBASE=		ncurses
 VERSION=		6.6
+REVISION=		1
 KEYWORDS=		devel
 VARIANTS=		std
 SDESC[std]=		Terminal-independent lib for full-screen output
@@ -21,6 +22,7 @@ SPKGS[std]=		set
 			dev
 			man
 			terminfo
+			tinfo
 			docs
 
 OPTIONS_AVAILABLE=	none
@@ -52,7 +54,7 @@ CONFIGURE_ARGS=		--datadir={{PREFIX}}/share
 			--with-pkg-config=yes
 			--with-shared
 			--enable-pc-files
-			--with-termlib
+			--without-termlib
 			--program-prefix=
 			--enable-widec
 			--enable-rpath
@@ -91,11 +93,10 @@ post-install:
 	  ${ECHO} installed document $$f; \
 	done
 	# create the terminfo database
-	${CP} ${WRKSRC}/lib/libncurses.so* ${LOCALBASE}/lib
-	${CP} ${WRKSRC}/lib/libtinfo.so* ${LOCALBASE}/lib
 	${MKDIR} ${STAGEDIR}${PREFIX}/share/terminfo
 	${MKDIR} ${STAGEDIR}${PREFIX}/share/site-terminfo
-	${WRKSRC}/progs/tic -sx -o ${STAGEDIR}${PREFIX}/share/terminfo ${WRKDIR}/terminfo.src
+	LD_LIBRARY_PATH="${WRKSRC}/lib" ${WRKSRC}/progs/tic -sx \
+		-o ${STAGEDIR}${PREFIX}/share/terminfo ${WRKDIR}/terminfo.src
 
 [FILE:382:descriptions/desc.primary]
 The ncurses software includes a SVr4 and XSI-Curses compatible
@@ -115,24 +116,18 @@ This package contains the terminfo tools of ncurses.
 This package contains the terminfo tree-based database.
 
 
+[FILE:174:descriptions/desc.tinfo]
+This subpackage contains the standalone ncurses terminfo shared library,
+which lets applications query terminal capabilities without linking
+against the full curses library.
+
+
 [FILE:200:distinfo]
 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11      3791150 ncurses-6.6.tar.gz
 a5191ec7a6b7e8c60773609d2d4b82f16561cc021c11d5b87b26634843102b37       375179 terminfo-20250719.src.gz
 
 
-[FILE:360:manifests/plist.primary]
-bin/
- captoinfo
- clear
- infocmp
- infotocap
- ncurses%%ABI_VER%%-config
- reset
- tabs
- tic
- toe
- tput
- tset
+[FILE:205:manifests/plist.primary]
 lib/
  libform.so.%%ABI_VER%%
  libform.so.%%REL_VER%%
@@ -142,11 +137,24 @@ lib/
  libncurses.so.%%REL_VER%%
  libpanel.so.%%ABI_VER%%
  libpanel.so.%%REL_VER%%
- libtinfo.so.%%ABI_VER%%
- libtinfo.so.%%REL_VER%%
 
 
-[FILE:463:manifests/plist.dev]
+[FILE:78:manifests/plist.tools]
+bin/
+ captoinfo
+ clear
+ infocmp
+ infotocap
+ reset
+ tabs
+ tic
+ toe
+ tput
+ tset
+
+
+[FILE:593:manifests/plist.dev]
+bin/ncurses%%ABI_VER%%-config
 include/ncurses/
  curses.h
  cursesapp.h
@@ -169,23 +177,31 @@ include/ncurses/
 lib/
  libform.a
  libform.so
+ libformw.so
  libmenu.a
  libmenu.so
+ libmenuw.so
  libncurses++.a
  libncurses.a
  libncurses.so
  libncurses_pic.a
+ libncursesw.so
  libpanel.a
  libpanel.so
+ libpanelw.so
  libtinfo.a
  libtinfo.so
  libtinfo_pic.a
 lib/pkgconfig/
  form.pc
+ formw.pc
  menu.pc
+ menuw.pc
  ncurses++.pc
  ncurses.pc
+ ncursesw.pc
  panel.pc
+ panelw.pc
  tinfo.pc
 
 
@@ -4070,6 +4086,12 @@ share/terminfo/z/
 @dir share/site-terminfo
 
 
+[FILE:55:manifests/plist.tinfo]
+lib/
+ libtinfo.so.%%ABI_VER%%
+ libtinfo.so.%%REL_VER%%
+
+
 [FILE:140:manifests/plist.docs]
 share/doc/ncurses/
  ANNOUNCE
@@ -4170,9 +4192,9 @@ share/doc/ncurses/
  	#	_XOPEN_SOURCE=500 with _POSIX_C_SOURCE=199506L
 
 
-[FILE:4290:files/special.mk]
-_USES_build+= 555:assemble_pic
-_USES_stage+= 555:install_pic
+[FILE:5590:files/special.mk]
+_USES_build+= 555:assemble_pic 556:assemble_tinfo
+_USES_stage+= 555:install_pic 556:install_tinfo 557:install_curses_aliases
 
 FILES_DOCS=\
 	ANNOUNCE \
@@ -4366,7 +4388,45 @@ assemble_pic:
 	 ${AR} -cq libncurses_pic.a ${NCURSES_OBJS} &&\
 	 ranlib libncurses_pic.a)
 
+assemble_tinfo:
+	(cd ${WRKSRC} && \
+	 rm -f lib/libtinfo.a && \
+	 ${AR} rcs lib/libtinfo.a ${TINFO_OBJS:S,^obj_s/,objects/,} && \
+	 ${CC} ${CFLAGS} ${LDFLAGS} -shared -Wl,-z,defs \
+	    -Wl,-soname,libtinfo.so.${VERSION:R} \
+	    -o lib/libtinfo.so.${VERSION} ${TINFO_OBJS})
+
 install_pic:
 	${INSTALL_DATA} ${WRKSRC}/libtinfo_pic.a ${WRKSRC}/libncurses_pic.a \
 		${STAGEDIR}${PREFIX}/lib/
+
+install_tinfo:
+	${INSTALL_DATA} ${WRKSRC}/lib/libtinfo.a \
+		${WRKSRC}/lib/libtinfo.so.${VERSION} ${STAGEDIR}${PREFIX}/lib/
+	(cd ${STAGEDIR}${PREFIX}/lib && \
+	 ln -sf libtinfo.so.${VERSION} libtinfo.so.${VERSION:R} && \
+	 ln -sf libtinfo.so.${VERSION:R} libtinfo.so)
+	printf '%s\n' \
+		'prefix=${PREFIX}' \
+		'libdir=$${prefix}/lib' \
+		'includedir=$${prefix}/include/ncurses' \
+		'' \
+		'Name: tinfo' \
+		'Description: ncurses terminal information library' \
+		'Version: ${VERSION}' \
+		'Libs: -L$${libdir} -ltinfo' \
+		'Cflags: -I$${includedir}' \
+		> ${STAGEDIR}${PREFIX}/lib/pkgconfig/tinfo.pc
+
+install_curses_aliases:
+	cd "${STAGEDIR}${PREFIX}/lib" && \
+		for lib in ncurses form menu panel; do \
+			ln -sf "lib$${lib}.so" "lib$${lib}w.so" || exit 1; \
+			printf '%s\n' \
+				"Name: $${lib}w" \
+				"Description: Wide-character alias for $${lib}" \
+				'Version: ${VERSION}' \
+				"Requires: $${lib}" \
+				> "pkgconfig/$${lib}w.pc" || exit 1; \
+		done
 
