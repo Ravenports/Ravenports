@@ -12,12 +12,15 @@
 # -----------------------------------------------
 # Incorporated in ravenadm
 # -----------------------------------------------
-# BUILD_DEPENDS+=       ncurses:dev:std
+# BUILD_DEPENDS+=	ncurses:dev:std
 # BUILDRUN_DEPENDS+=	ncurses:terminfo:std
-#.if {ncurses_ARGS:Nbuild}
-#  .if {ncurses_ARGS:Mtinfo}
+#.if {ncurses_ARGS:Mtinfo}
+# BUILD_DEPENDS+=	ncurses:tinfodev:std
+#  .if {ncurses_ARGS:Nbuild}
 # BUILDRUN_DEPENDS+=	ncurses:tinfo:std
-#  .else
+#  .endif
+#.else
+#  .if {ncurses_ARGS:Nbuild}
 # BUILDRUN_DEPENDS+=	ncurses:primary:std
 #  .endif
 #.endif
