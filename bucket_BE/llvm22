@@ -29,7 +29,7 @@ BUILD_DEPENDS=		libxml2:dev:std
 EXRUN[tools]=		primary
 
 USES=			cmake ninja python:build execinfo:build zlib:build
-			ncurses:dev bfd cpe shebangfix c++:primary
+			bfd cpe shebangfix c++:primary ncurses:tinfo,build
 
 DISTNAME=		llvm-project-22.1.8.src/llvm
 
@@ -102,15 +102,13 @@ post-install:
 .endfor
 
 pre-configure:
-	# disable detection of shared ncurses/tinfo/zlib
+	# disable detection of shared tinfo, zlib, etc.
 	${RM} ${LOCALBASE}/lib/libtinfo.so
-	${RM} ${LOCALBASE}/lib/libncurses.so
 	${RM} ${LOCALBASE}/lib/libexecinfo.so
 	${RM} ${LOCALBASE}/lib/libxml2.so
 	${RM} ${LOCALBASE}/lib/libz.so
-	# Use PIC versions of ncurses/tinfo/zlib instead of static
+	# Use PIC versions instead of static
 	${MV} ${LOCALBASE}/lib/libtinfo_pic.a ${LOCALBASE}/lib/libtinfo.a
-	${MV} ${LOCALBASE}/lib/libncurses_pic.a ${LOCALBASE}/lib/libncurses.a
 	${MV} ${LOCALBASE}/lib/libexecinfo_pic.a ${LOCALBASE}/lib/libexecinfo.a
 	${MV} ${LOCALBASE}/lib/libxml2_pic.a ${LOCALBASE}/lib/libxml2.a
 	${MV} ${LOCALBASE}/lib/libz_pic.a ${LOCALBASE}/lib/libz.a

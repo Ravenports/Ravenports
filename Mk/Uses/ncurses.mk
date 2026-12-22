@@ -20,6 +20,7 @@
 # BUILDRUN_DEPENDS+=	ncurses:tinfo:std
 #  .endif
 #.else
+# BUILD_DEPENDS+=       ncurses:ncursesdev:std
 #  .if {ncurses_ARGS:Nbuild}
 # BUILDRUN_DEPENDS+=	ncurses:primary:std
 #  .endif
