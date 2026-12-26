@@ -70,6 +70,32 @@ GCC15_MS_SUBDIR=		releases/gcc-${GCC15_VERSION}
 GCC15_PHASE=			release
 .endif
 
+
+# ------------------------------------------------------------------------
+# gcc16
+# ------------------------------------------------------------------------
+
+GCC16_BRANCH=			16
+GCC16_POINT=			2.0
+GCC16_VERSION=			${GCC16_BRANCH}.${GCC16_POINT}
+GCC16_SNAPSHOT=			20260807
+GCC16_BUILD_RELEASE=		yes
+GCC16_REVISION=			1
+GCC16_GNATCROSS_REVISION=	0
+GCC16_BOOTSTRAP_REVISION=	0
+
+.if ${GCC16_BUILD_RELEASE:Mno}
+GCC16_PORTVERSION=		${GCC16_BRANCH}.${GCC16_SNAPSHOT}
+GCC16_IDENTIFICATION=		gcc-${GCC16_BRANCH}-${GCC16_SNAPSHOT}
+GCC16_MS_SUBDIR=		snapshots/${GCC16_BRANCH}-${GCC16_SNAPSHOT}
+GCC16_PHASE=			snapshot
+.else
+GCC16_PORTVERSION=		${GCC16_VERSION}
+GCC16_IDENTIFICATION=		gcc-${GCC16_VERSION}
+GCC16_MS_SUBDIR=		releases/gcc-${GCC16_VERSION}
+GCC16_PHASE=			release
+.endif
+
 # ------------------------------------------------------------------------
 # Ravenports base compiler
 # ------------------------------------------------------------------------
