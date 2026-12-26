@@ -2,6 +2,7 @@
 
 NAMEBASE=		xorg-server
 VERSION=		26.1.0
+REVISION=		1
 KEYWORDS=		x11_servers
 VARIANTS=		std virtual xephyr nest
 SDESC[xephyr]=		X server from X.Org based on kdrive
@@ -47,6 +48,14 @@ BUILD_DEPENDS=		libdrm:dev:std
 BUILDRUN_DEPENDS=	xorg-xkbcomp:primary:std
 			libdrm:primary:std
 RUN_DEPENDS=		xorg-xkeyboard-config:primary:std
+B_DEPS[freebsd]=	libepoll-shim:dev:std
+B_DEPS[netbsd]=		libepoll-shim:dev:std
+B_DEPS[dragonfly]=	libepoll-shim:dev:std
+B_DEPS[midnightbsd]=	libepoll-shim:dev:std
+BR_DEPS[freebsd]=	libepoll-shim:primary:std
+BR_DEPS[netbsd]=	libepoll-shim:primary:std
+BR_DEPS[dragonfly]=	libepoll-shim:primary:std
+BR_DEPS[midnightbsd]=	libepoll-shim:primary:std
 EXRUN[dev]=		xorg-pixman:dev:std
 			xorg-pciaccess:dev:std
 
@@ -84,7 +93,6 @@ VAR_OPSYS[sunos]=	CFLAGS=-DO_CLOEXEC=0
 			LDFLAGS=-lnsl
 			LDFLAGS=-Wl,-z,rescan
 VAR_OPSYS[netbsd]=	CPPFLAGS=-D_OPENBSD_SOURCE
-			CONFIGURE_ARGS=-Dsecure-rpc=false
 
 [NEST].DESCRIPTION=			Build as nesting X server
 [NEST].BUILDRUN_DEPENDS_ON=		libglvnd:primary:std
@@ -148,6 +156,9 @@ VAR_OPSYS[netbsd]=	CPPFLAGS=-D_OPENBSD_SOURCE
 					-Dxorg=true
 					-Dlog_dir=/var/log
 					-Dsuid_wrapper=true
+					-Ddri1=true
+					-Ddri2=true
+					-Ddri3=true
 [XORG].XORG_COMPONENTS_ON=		pciaccess
 					xfont2
 
@@ -230,7 +241,7 @@ share/man/man5/
  xorg.conf.d.5
 
 
-[FILE:1813:manifests/plist.dev.std]
+[FILE:1821:manifests/plist.dev.std]
 include/xorg/
  Xprintf.h
  callback.h
@@ -255,6 +266,7 @@ include/xorg/
  dixstruct.h
  dri.h
  dri2.h
+ dri3.h
  dristruct.h
  edid.h
  events.h
@@ -396,8 +408,10 @@ bin/Xephyr
 @dir /var/lib/xkb
 
 
-[FILE:24:manifests/plist.man.xephyr]
-share/man/man1/Xephyr.1
+[FILE:37:manifests/plist.man.xephyr]
+share/man/man1/
+ Xephyr.1
+ Xkdrive.1
 
 
 [FILE:28:manifests/plist.primary.nest]
@@ -1341,9 +1355,18 @@ share/man/man1/Xnest.1
      endif
 
 
-[FILE:250:patches/patch-meson.build]
+[FILE:539:patches/patch-meson.build]
 --- meson.build.orig	2026-12-16 17:12:44 UTC
 +++ meson.build
+@@ -473,7 +473,7 @@ else
+     build_dri2 = get_option('dri2') == 'true'
+ endif
+ 
+-if host_machine.system() in ['freebsd', 'openbsd']
++if host_machine.system() in ['freebsd', 'openbsd', 'dragonfly', 'midnightbsd', 'netbsd']
+    epoll_dep = dependency('epoll-shim')
+ else
+    epoll_dep = []
 @@ -786,9 +786,6 @@ libxserver += libxserver_dri3
  
  subdir('hw')

@@ -53,6 +53,7 @@ VAR_OPSYS[sunos]=	CMAKE_ARGS=-DHAVE_NETINET_TCP_H=TRUE
 			CFLAGS=-D_POSIX_PTHREAD_SEMANTICS
 			CFLAGS=-DBSD_COMP
 			LDFLAGS=-lsocket
+VAR_OPSYS[netbsd]=	CFLAGS=-DAI_V4MAPPED=0
 
 post-install:
 	# manually install man pages
@@ -196,22 +197,6 @@ share/man/man5/freetds.conf.5
  	PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
  		RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
  		LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-
-
-[FILE:279:patches/patch-src_tds_gssapi.c]
---- src/tds/gssapi.c.orig	2026-11-12 10:45:07 UTC
-+++ src/tds/gssapi.c
-@@ -72,6 +72,10 @@
- #include <freetds/replacements.h>
- #include <freetds/tds/tls.h>
- 
-+#if !defined(AI_V4MAPPED)
-+#define AI_V4MAPPED    0
-+#endif
-+
- /**
-  * \ingroup libtds
-  * \defgroup auth Authentication
 
 
 [FILE:656:patches/patch-src_tds_tls.c]

@@ -45,6 +45,8 @@ SINGLE_JOB=		yes
 SOVERSION=		9.0
 RC_SUBR=		sndiod:tools
 
+VAR_OPSYS[sunos]=	CFLAGS=-D_XPG7
+
 post-install:
 	${STRIP_CMD} \
 		${STAGEDIR}${PREFIX}/lib/libsndio.so \
@@ -242,7 +244,7 @@ share/man/man8/sndiod.8
   */
 
 
-[FILE:1584:patches/patch-sndiod_sndiod.c]
+[FILE:1846:patches/patch-sndiod_sndiod.c]
 No libbbsd on solaris, so add support for err.h
 err=>warn: Make sure sndiod can be started inside jails as root
 
@@ -260,7 +262,7 @@ err=>warn: Make sure sndiod can be started inside jails as root
  #include <errno.h>
  #include <fcntl.h>
  #include <grp.h>
-@@ -85,6 +89,37 @@
+@@ -85,6 +89,49 @@
  #define DEFAULT_BITS	16
  #endif
  
@@ -272,6 +274,18 @@ err=>warn: Make sure sndiod can be started inside jails as root
 +    vfprintf(stderr, fmt, ap);
 +    fprintf(stderr, ": %s\n", strerror(errno));
 +    va_end(ap);
++}
++
++/* warnx: prints message without an errno string; does NOT exit */
++static void warnx(const char *fmt, ...) {
++    va_list ap;
++
++    va_start(ap, fmt);
++    if (fmt != NULL)
++        vfprintf(stderr, fmt, ap);
++    va_end(ap);
++
++    fputc('\n', stderr);
 +}
 +
 +/* errx: prints message, does NOT print errno, EXITS */
@@ -298,7 +312,7 @@ err=>warn: Make sure sndiod can be started inside jails as root
  void sigint(int);
  void sighup(int);
  void opt_ch(int *, int *);
-@@ -643,7 +678,7 @@ main(int argc, char **argv)
+@@ -643,7 +690,7 @@ main(int argc, char **argv)
  	}
  	if (pw != NULL) {
  		if (setpriority(PRIO_PROCESS, 0, SNDIO_PRIO) == -1)

@@ -48,6 +48,8 @@ SHEBANG_GLOB=		*.py
 
 PLIST_SUB=		X264_BUILD=165
 
+VAR_OPSYS[sunos]=	CFLAGS=-D__EXTENSIONS__
+
 [ASM].BUILD_DEPENDS_ON=			nasm:primary:std
 [ASM].CONFIGURE_ARGS_OFF=		-Dasm=disabled
 					-Dvsx=disabled
@@ -136,7 +138,7 @@ share/bash-completion/completions/x264
      }
 
 
-[FILE:3454:patches/patch-meson.build]
+[FILE:3850:patches/patch-meson.build]
 --- meson.build.orig	2026-08-06 13:57:36 UTC
 +++ meson.build
 @@ -1,13 +1,13 @@
@@ -226,4 +228,12 @@ share/bash-completion/completions/x264
        'common/ppc/mc.c',
        'common/ppc/pixel.c',
        'common/ppc/predict.c',
+@@ -1088,6 +1094,7 @@ foreach depth : depths
+   asm_genx_objs = get_variable('asm_gen@0@_objs'.format(depth), [])
+   x_lib = static_library('x264-@0@'.format(depth), sources_x,
+     link_language: 'c',
++    gnu_symbol_visibility: 'hidden',
+     c_args: ['-DHIGH_BIT_DEPTH=@0@'.format(high_bit_depth),
+              '-DBIT_DEPTH=@0@'.format(depth)] + sym_export_args,
+     objects: asm_genx_objs,
 

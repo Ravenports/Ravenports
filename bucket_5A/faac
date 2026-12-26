@@ -34,6 +34,9 @@ FPC_EQUIVALENT=		audio/faac
 
 SOVERSION=		3.1.0
 
+VAR_OPSYS[sunos]=	CFLAGS=-D__EXTENSIONS__
+			CFLAGS=-D_XOPEN_SOURCE=700
+
 [FILE:245:descriptions/desc.primary]
 FAAC (Freeware Advanced Audio Coder) is an MPEG-2 and MPEG-4 AAC Audio
 encoder.
@@ -164,6 +167,21 @@ This fixes build on NetBSD at least.
  
  #define be16toh(x) htobe16(x)
  #define be32toh(x) htobe32(x)
+
+
+[FILE:227:patches/patch-frontend_help.c]
+--- frontend/help.c.orig	2026-12-21 14:59:16 UTC
++++ frontend/help.c
+@@ -19,6 +19,9 @@
+ #include <sys/ioctl.h>
+ #include <unistd.h>
+ #endif
++#ifdef __sun
++#include <termios.h>
++#endif
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
 
 
 [FILE:314:patches/patch-meson.build]

@@ -215,8 +215,46 @@ EOT
 	return ${rc}
 }
 
+sunos_linker_filename_only() {
+	local f off hits syms dyn
+
+	f=$1
+
+	# Find the file offset of .dynstr.
+	off=$(LC_ALL=C readelf -SW "${f}" 2>/dev/null | awk '
+		$0 ~ /\][[:space:]]+\.dynstr[[:space:]]+STRTAB[[:space:]]/ {
+			for (i = 1; i <= NF - 3; i++)
+				if ($i == ".dynstr") { print $(i+3); exit }
+		}
+	')
+	case "${off}" in
+		''|*[!0123456789abcdefABCDEF]*) return 1 ;;
+	esac
+
+	# Allow exactly one raw match, at offset 1 in .dynstr.
+	hits=$(LC_ALL=C grep -aobF -e "${STAGEDIR}" "${f}") || return 1
+	[ "${hits}" = "$((0x${off} + 1)):${STAGEDIR}" ] || return 1
+
+	# Verify that the linker recorded this exact output as a local FILE symbol.
+	syms=$(LC_ALL=C elfdump -s -N .SUNW_ldynsym "${f}" 2>/dev/null) || return 1
+	printf '%s\n' "${syms}" | LC_ALL=C awk -v path="${f}" '
+		/[[:space:]]FILE[[:space:]]+LOCL[[:space:]]/ {
+			sub(/^.*[[:space:]]ABS[[:space:]]+/, "")
+			if ($0 == path) found = 1
+		}
+		END { exit !found }
+	' || return 1
+
+	# A dynamic tag can reuse that string without adding another raw match.
+	dyn=$(LC_ALL=C elfdump -d "${f}" 2>/dev/null) || return 1
+	case "${dyn}" in
+		''|*"${STAGEDIR}"*) return 1 ;;
+	esac
+	return 0
+}
+
 paths() {
-	local rc
+	local rc f
 
 	rc=0
 
@@ -228,22 +266,17 @@ paths() {
 			${STAGEDIR}${PREFIX}/lib/ruby/gems/*) continue ;;
 			${STAGEDIR}${PREFIX}/share/texmf-var/web2c/*/*.fmt) continue ;;
 			${STAGEDIR}${PREFIX}/share/texmf-var/web2c/*/*.log) continue ;;
-
-			# solaris linker embeds output path into ncurses libraries
-			${STAGEDIR}${PREFIX}/lib/libform.so.*) continue ;;
-			${STAGEDIR}${PREFIX}/lib/libmenu.so.*) continue ;;
-			${STAGEDIR}${PREFIX}/lib/libpanel.so.*) continue ;;
-			${STAGEDIR}${PREFIX}/lib/libtinfo.so.*) continue ;;
-			${STAGEDIR}${PREFIX}/lib/libncurses.so.*) continue ;;
-
-			# not sure why this happens on solaris but it's not fatal
-			${STAGEDIR}${PREFIX}/bin/clisp) continue ;;
 		esac
+
+		if [ "${OPSYS}" = "SunOS" ] && sunos_linker_filename_only "${f}"; then
+			continue
+		fi
+
 		err "'${f#"${STAGEDIR}${PREFIX}"/}' is referring to ${STAGEDIR}"
 		rc=1
 	# Use heredoc to avoid losing rc from find|while subshell
 	done <<-EOF
-	$(find ${TMPPLIST} "${STAGEDIR}" -type f -exec grep -l "${STAGEDIR}" {} +)
+	$(find ${TMPPLIST} "${STAGEDIR}" -type f -exec grep -F -l -e "${STAGEDIR}" {} +)
 	EOF
 
 	return ${rc}

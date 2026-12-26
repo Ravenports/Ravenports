@@ -2,6 +2,7 @@
 
 NAMEBASE=		lcov
 VERSION=		2.6
+REVISION=		1
 KEYWORDS=		devel
 VARIANTS=		std
 SDESC[std]=		Linux Test Project GCOV extension
@@ -52,6 +53,15 @@ SHEBANG_OLD_PERL=	/usr/bin/perl
 
 BUILD_TARGET=		xs_lib doc
 MAKE_ARGS=		PREFIX="{{PREFIX}}"
+
+post-install:
+	# move html directory to the correct location
+	${MKDIR} ${STAGEDIR}${STD_DOCDIR}
+	${MV} ${STAGEDIR}${PREFIX}/share/lcov/html ${STAGEDIR}${STD_DOCDIR}/
+	# move example directory to the correct location
+	${MKDIR} ${STAGEDIR}${STD_EXAMPLESDIR}
+	${MV} ${STAGEDIR}${PREFIX}/share/lcov/example/* ${STAGEDIR}${STD_EXAMPLESDIR}/
+	${RMDIR} ${STAGEDIR}${PREFIX}/share/lcov/example
 
 pre-configure:
 	${FIND} ${WRKSRC} -name "*.orig" -delete
@@ -483,8 +493,8 @@ share/man/man1/
 share/man/man5/lcovrc.5
 
 
-[FILE:201:manifests/plist.examples]
-share/lcov/example/
+[FILE:203:manifests/plist.examples]
+share/examples/lcov/
  HelloWorld.java
  Makefile
  README.rst
@@ -494,14 +504,14 @@ share/lcov/example/
  gauss.h
  iterate.h
  java_avail.sh
-share/lcov/example/methods/
+share/examples/lcov/methods/
  gauss.c
  iterate.c
  iterate_mod.c
 
 
-[FILE:2053:manifests/plist.docs]
-share/lcov/html/
+[FILE:1493:manifests/plist.docs]
+share/doc/lcov/html/
  .buildinfo
  genindex.html
  index.html
@@ -509,10 +519,10 @@ share/lcov/html/
  scripts.html
  search.html
  searchindex.js
-share/lcov/html/_sources/
+share/doc/lcov/html/_sources/
  index.rst.txt
  scripts.rst.txt
-share/lcov/html/_sources/man/
+share/doc/lcov/html/_sources/man/
  gendesc.rst.txt
  genhtml.rst.txt
  geninfo.rst.txt
@@ -526,7 +536,7 @@ share/lcov/html/_sources/man/
  py2lcov.rst.txt
  spreadsheet.rst.txt
  xml2lcov.rst.txt
-share/lcov/html/_static/
+share/doc/lcov/html/_static/
  _sphinx_javascript_frameworks_compat.js
  base-stemmer.js
  basic.css
@@ -541,10 +551,10 @@ share/lcov/html/_static/
  pygments.css
  searchtools.js
  sphinx_highlight.js
-share/lcov/html/_static/css/
+share/doc/lcov/html/_static/css/
  badge_only.css
  theme.css
-share/lcov/html/_static/css/fonts/
+share/doc/lcov/html/_static/css/fonts/
  Roboto-Slab-Bold.woff
  Roboto-Slab-Bold.woff2
  Roboto-Slab-Regular.woff
@@ -562,37 +572,11 @@ share/lcov/html/_static/css/fonts/
  lato-normal-italic.woff2
  lato-normal.woff
  lato-normal.woff2
-share/lcov/html/_static/fonts/Lato/
- lato-bold.eot
- lato-bold.ttf
- lato-bold.woff
- lato-bold.woff2
- lato-bolditalic.eot
- lato-bolditalic.ttf
- lato-bolditalic.woff
- lato-bolditalic.woff2
- lato-italic.eot
- lato-italic.ttf
- lato-italic.woff
- lato-italic.woff2
- lato-regular.eot
- lato-regular.ttf
- lato-regular.woff
- lato-regular.woff2
-share/lcov/html/_static/fonts/RobotoSlab/
- roboto-slab-v7-bold.eot
- roboto-slab-v7-bold.ttf
- roboto-slab-v7-bold.woff
- roboto-slab-v7-bold.woff2
- roboto-slab-v7-regular.eot
- roboto-slab-v7-regular.ttf
- roboto-slab-v7-regular.woff
- roboto-slab-v7-regular.woff2
-share/lcov/html/_static/js/
+share/doc/lcov/html/_static/js/
  badge_only.js
  theme.js
  versions.js
-share/lcov/html/man/
+share/doc/lcov/html/man/
  gendesc.html
  genhtml.html
  geninfo.html
