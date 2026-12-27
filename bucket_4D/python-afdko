@@ -2,7 +2,7 @@
 
 NAMEBASE=		python-afdko
 VERSION=		5.0.1
-REVISION=		1
+REVISION=		2
 KEYWORDS=		python
 VARIANTS=		v15 v14
 SDESC[v14]=		Adobe Font Development Kit for OpenType (3.14)
@@ -176,6 +176,60 @@ e688d7a40095c571b228d5c1457fe36d1e463eb73d9ee14be80b0161e55b3db9      4172368 py
  
 -install(TARGETS _internal LIBRARY DESTINATION afdko)
 +install(TARGETS _internal LIBRARY DESTINATION ${Python_SITELIB}/afdko)
+
+
+[FILE:558:patches/patch-c_detype1_detype1.c]
+--- c/detype1/detype1.c.orig	2022-11-09 12:37:21 UTC
++++ c/detype1/detype1.c
+@@ -13,6 +13,8 @@
+ #ifdef _MSC_VER /* defined by Microsoft Compiler */
+ #include <io.h>
+ #include <fcntl.h>
++#else
++#include <unistd.h>
+ #endif
+ 
+ #include "slogger.h"
+@@ -512,11 +514,7 @@ static void usage(void) {
+     printf("usage: detype1 [font [text]]\n");
+ }
+ 
+-#ifndef _MSC_VER /* Unix */
+-extern int getopt(int argc, char **argv, char *optstring);
+-extern int optind;
+-extern char *optarg;
+-#else  /* dos */
++#ifdef _MSC_VER
+ 
+ static char *optarg;
+ static int optind = 1;
+
+
+[FILE:548:patches/patch-c_type1_type1.c]
+--- c/type1/type1.c.orig	2022-11-09 12:37:21 UTC
++++ c/type1/type1.c
+@@ -13,6 +13,8 @@
+ #ifdef _MSC_VER /* defined by Microsoft Compiler */
+ #include <fcntl.h>
+ #include <io.h>
++#else
++#include <unistd.h>
+ #endif
+ 
+ #include "slogger.h"
+@@ -513,11 +515,7 @@ static void usage(void) {
+     printf("usage: type1 [text [font]]\n");
+ }
+ 
+-#ifndef _MSC_VER /* Unix */
+-extern int getopt(int argc, char **argv, char *optstring);
+-extern int optind;
+-extern char *optarg;
+-#else  /* dos */
++#ifdef _MSC_VER
+ 
+ static char *optarg;
+ static int optind = 1;
 
 
 [FILE:421:patches/patch-python_afdko_otfautohint_hinter.py]

@@ -2,7 +2,7 @@
 #
 # Feature:	ruby
 # Usage:	USES=ruby
-# Valid ARGS:	(v33, v34, v40), build, interp
+# Valid ARGS:	(v33, v34, v40, v41), build, interp
 #
 # --------------------------------------
 # Variables which can be set by the port
@@ -50,6 +50,8 @@ _RUBY_VERSION=	3.3
 _RUBY_VERSION=	3.4
 .  elif !empty(ruby_ARGS:Mv40)
 _RUBY_VERSION=	4.0
+.  elif !empty(ruby_ARGS:Mv41)
+_RUBY_VERSION=	4.1
 .  else
 _RUBY_VERSION=	${RUBY_DEFAULT}
 .  endif
