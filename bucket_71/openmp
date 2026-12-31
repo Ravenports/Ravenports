@@ -46,9 +46,14 @@ PLIST_SUB=		LLVM_MAJOR="23"
 
 CMAKE_ARGS=		-DLIBOMP_FORTRAN_MODULES:BOOL=OFF
 			-DLLVM_ENABLE_RUNTIMES=openmp
+VAR_OPSYS[midnightbsd]=	CMAKE_ARGS=-DCMAKE_SYSTEM_NAME=FreeBSD
 
 [SUNOS].BUILD_DEPENDS_OFF=		lld:primary:std
 [SUNOS].CMAKE_ARGS_OFF=			-DLLVM_USE_LINKER=lld
+
+pre-configure-midnightbsd:
+	${REINPLACE_CMD} -e 's|get_host_triple(LLVM_HOST_TRIPLE)|SET(LLVM_HOST_TRIPLE x86_64-unknown-freebsd13.4)|'\
+		${WRKSRC}/CMakeLists.txt
 
 post-install:
 	${FIND} ${STAGEDIR}${PREFIX} -name "*.so" |\
