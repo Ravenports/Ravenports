@@ -49,6 +49,7 @@ FPC_EQUIVALENT=		games/gargoyle
 
 CMAKE_ARGS=		-DCMAKE_PREFIX_PATH:PATH="{{PREFIX}}/lib/qt6/cmake/"
 			-DCMAKE_SKIP_INSTALL_ALL_DEPENDENCY:BOOL=ON
+VAR_OPSYS[sunos]=	CFLAGS=-D__EXTENSIONS__
 
 post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/gargoyle
@@ -139,4 +140,20 @@ share/mime/packages/gargoyle.xml
 
 [FILE:26:manifests/plist.man]
 share/man/man6/gargoyle.6
+
+
+[FILE:626:patches/patch-terps_scarier_core_sctypes.h]
+--- terps/scarier/core/sctypes.h.orig	2026-11-29 20:09:59 UTC
++++ terps/scarier/core/sctypes.h
+@@ -80,6 +80,10 @@ static const scr_char *const WHITESPACE
+  */
+ #define scr_setjmp(buffer)        setjmp (buffer)
+ #define scr_longjmp(buffer, val)  longjmp ((buffer), (val))
++#elif defined(__sun) && defined(__cplusplus)
++/* illumos declares the underscore variants in std for C++. */
++#define scr_setjmp(buffer)        std::_setjmp (buffer)
++#define scr_longjmp(buffer, val)  std::_longjmp ((buffer), (val))
+ #else
+ #define scr_setjmp(buffer)        _setjmp (buffer)
+ #define scr_longjmp(buffer, val)  _longjmp ((buffer), (val))
 

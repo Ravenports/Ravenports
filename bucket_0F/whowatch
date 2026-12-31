@@ -175,20 +175,21 @@ DragonFly pids go to 1 million, so allocate an extra character
  #endif
 
 
-[FILE:2061:patches/patch-src_sysinfo__freebsd.c]
+[FILE:2086:patches/patch-src_sysinfo__freebsd.c]
 --- src/sysinfo_freebsd.c.orig	2026-03-28 16:48:31 UTC
 +++ src/sysinfo_freebsd.c
-@@ -2,7 +2,9 @@
+@@ -2,7 +2,10 @@
  #include "sysinfo.h"
  #include <devinfo.h>
  #include <kvm.h>
 +#if defined(__FreeBSD__)
++#include <sys/param.h>
  #include <libgeom.h>
 +#endif
  #include <libutil.h>
  #include <paths.h>
  #include <stdint.h>
-@@ -257,6 +259,7 @@ static struct flaglist {
+@@ -257,6 +260,7 @@ static struct flaglist {
          .flag = VFCF_UNICODE,
          .str = "unicode",
      },
@@ -196,7 +197,7 @@ DragonFly pids go to 1 million, so allocate an extra character
      {
          .flag = VFCF_JAIL,
          .str = "jail",
-@@ -265,6 +268,7 @@ static struct flaglist {
+@@ -265,6 +269,7 @@ static struct flaglist {
          .flag = VFCF_DELEGADMIN,
          .str = "delegated-administration",
      },
@@ -204,7 +205,7 @@ DragonFly pids go to 1 million, so allocate an extra character
  };
  
  static const char *fmt_flags(int flags) {
-@@ -298,6 +302,7 @@ void sys_filesystems_info() {
+@@ -298,6 +303,7 @@ void sys_filesystems_info() {
      return;
    }
  
@@ -212,7 +213,7 @@ DragonFly pids go to 1 million, so allocate an extra character
    println("%-20.20s  %s\n", "Filesystem", "Flags");
    println("-------------------- -------------------\n");
    size_t cnt = buf / sizeof(struct xvfsconf);
-@@ -306,9 +311,11 @@ void sys_filesystems_info() {
+@@ -306,9 +312,11 @@ void sys_filesystems_info() {
      println("%-20.20s %s\n", xvfsp[i].vfc_name, fmt_flags(xvfsp[i].vfc_flags));
    }
    free(xvfsp);
@@ -224,7 +225,7 @@ DragonFly pids go to 1 million, so allocate an extra character
    struct gmesh mesh;
    struct gclass *classp;
    struct ggeom *geomp;
-@@ -333,6 +340,9 @@ void sys_partitions_info() {
+@@ -333,6 +341,9 @@ void sys_partitions_info() {
      }
    }
    geom_deletetree(&mesh);
@@ -234,7 +235,7 @@ DragonFly pids go to 1 million, so allocate an extra character
  }
  
  static int print_device(struct devinfo_dev *dev, void *arg) {
-@@ -378,7 +388,11 @@ time_t sys_start_time(int pid) {
+@@ -378,7 +389,11 @@ time_t sys_start_time(int pid) {
    if (len == 0)
      return -1;
  
@@ -246,7 +247,7 @@ DragonFly pids go to 1 million, so allocate an extra character
  }
  
  void sys_proc_exe(int pid) {
-@@ -398,6 +412,7 @@ void sys_proc_exe(int pid) {
+@@ -398,6 +413,7 @@ void sys_proc_exe(int pid) {
    print("%s\n", path);
  }
  
@@ -254,7 +255,7 @@ DragonFly pids go to 1 million, so allocate an extra character
  #include <libprocstat.h>
  
  void sys_proc_root(int pid) {
-@@ -583,3 +598,9 @@ void sys_proc_fds(pid_t pid) {
+@@ -583,3 +599,9 @@ void sys_proc_fds(pid_t pid) {
    procstat_freeprocs(ps, kp);
    procstat_close(ps);
  }

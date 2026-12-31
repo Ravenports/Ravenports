@@ -2,6 +2,7 @@
 
 NAMEBASE=		id3lib
 VERSION=		3.8.3
+REVISION=		1
 KEYWORDS=		audio
 VARIANTS=		std
 SDESC[std]=		Library for manipulating ID3v1 and ID3v2 tags
@@ -12,15 +13,20 @@ DOWNLOAD_GROUPS=	main
 SITES[main]=		SF/id3lib/id3lib/3.8.3
 DISTFILE[1]=		id3lib-3.8.3.tar.gz:main
 DF_INDEX=		1
-SPKGS[std]=		single
+SPKGS[std]=		set
+			primary
+			dev
+			tools
 
 OPTIONS_AVAILABLE=	none
 OPTIONS_STANDARD=	none
 
-USES=			cpe iconv libtool zlib fbsd10fix c++:single
+EXRUN[tools]=		primary
 
-LICENSE=		GPLv2+:single
-LICENSE_TERMS=		single:{{WRKDIR}}/TERMS
+USES=			cpe iconv libtool zlib fbsd10fix c++:primary
+
+LICENSE=		GPLv2+:primary
+LICENSE_TERMS=		primary:{{WRKDIR}}/TERMS
 LICENSE_FILE=		GPLv2+:{{WRKSRC}}/COPYING
 LICENSE_AWK=		TERMS:"_ID3LIB_HEADER_H_"
 LICENSE_SOURCE=		TERMS:{{WRKSRC}}/src/header.h
@@ -35,12 +41,19 @@ SOVERSION=		3.0.0
 
 CPPFLAGS=		-Wno-dangling-else
 
-post-patch:
+pre-configure:
 	${REINPLACE_CMD} -e 's|@PORTVERSION@|3.8.3|' \
 		${WRKSRC}/examples/demo_convert.cpp \
 		${WRKSRC}/examples/demo_copy.cpp \
 		${WRKSRC}/examples/demo_info.cpp \
 		${WRKSRC}/examples/demo_tag.cpp
+	# work around getopt ambiguities
+	${MV} ${WRKSRC}/examples/getopt.h ${WRKSRC}/examples/id3_getopt.h
+	${REINPLACE_CMD} -e 's|"getopt.h"|"id3_getopt.h"|' \
+		${WRKSRC}/examples/demo_convert_options.c \
+		${WRKSRC}/examples/demo_tag_options.c \
+		${WRKSRC}/examples/demo_info_options.c \
+		${WRKSRC}/examples/demo_copy_options.c
 
 post-extract:
 	${RM} -r ${WRKSRC}/zlib
@@ -49,22 +62,30 @@ post-install-netbsd:
 	# remove extra symlink to match manifest
 	${RM} ${STAGEDIR}${PREFIX}/lib/libid3-3.8.so
 
-[FILE:171:descriptions/desc.single]
+[FILE:171:descriptions/desc.primary]
 id3lib is a software library for manipulating ID3v1/v1.1 and ID3v2 tags.
 id3lib 3.0.x conforms to all ID3v2 standards up to and including the
 ID3v2.3.0 informal standard.
+
+
+[FILE:59:descriptions/desc.tools]
+This subpackage contains tools build with the id3 library.
 
 
 [FILE:98:distinfo]
 2749cc3c0cd7280b299518b1ddf5a5bcfe2d1100614519b68702230e26c7d079       950726 id3lib-3.8.3.tar.gz
 
 
-[FILE:311:manifests/plist.single]
-bin/
- id3convert
- id3cp
- id3info
- id3tag
+[FILE:61:manifests/plist.primary]
+lib/
+ libid3-3.8.so.%%SOMAJOR%%
+ libid3-3.8.so.%%SOVERSION%%
+
+
+[FILE:214:manifests/plist.dev]
+lib/
+ libid3.a
+ libid3.so
 include/id3.h
 include/id3/
  field.h
@@ -80,11 +101,14 @@ include/id3/
  utils.h
  writer.h
  writers.h
-lib/
- libid3-3.8.so.%%SOMAJOR%%
- libid3-3.8.so.%%SOVERSION%%
- libid3.a
- libid3.so
+
+
+[FILE:41:manifests/plist.tools]
+bin/
+ id3convert
+ id3cp
+ id3info
+ id3tag
 
 
 [FILE:1617:patches/patch-CVE-2007-4460]

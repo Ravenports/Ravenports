@@ -81,9 +81,9 @@ CMAKE_ARGS=		-DLLVM_BUILD_LLVM_DYLIB=ON
 			-DLLVM_BUILD_32_BITS:BOOL=OFF
 			-DLLVM_ENABLE_RTTI=ON
 			-DPython3_EXECUTABLE={{PYTHON_CMD}}
-VAR_OPSYS[midnightbsd]=	CMAKE_ARGS=-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-raven-freebsd12.3
-			CMAKE_ARGS=-DLLVM_HOST_TRIPLE=x86_64-raven-freebsd12.3
-			MAKEFILE_LINE=CONFIGURE_TARGET=x86_64-raven-freebsd12.3
+VAR_OPSYS[midnightbsd]=	CMAKE_ARGS=-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-unknown-freebsd13.4
+			CMAKE_ARGS=-DLLVM_HOST_TRIPLE=x86_64-unknown-freebsd13.4
+			MAKEFILE_LINE=CONFIGURE_TARGET=x86_64-unknown-freebsd13.4
 
 [SUNOS].BUILD_DEPENDS_OFF=		lld:primary:std
 [SUNOS].CMAKE_ARGS_OFF=			-DLLVM_USE_LINKER=lld
@@ -2731,6 +2731,54 @@ share/clang-doc/
  }
  
  llvm::ExceptionHandling NetBSD::GetExceptionModel(const ArgList &Args) const {
+
+
+[FILE:2024:patches/patch-lib_Driver_ToolChains_Solaris.cpp]
+--- lib/Driver/ToolChains/Solaris.cpp.orig	2026-12-15 06:55:44 UTC
++++ lib/Driver/ToolChains/Solaris.cpp
+@@ -109,12 +109,17 @@ void solaris::Linker::ConstructJob(Compi
+     }
+   }
+ 
++  CmdArgs.push_back("-L@RAVEN_GCC@");
++  CmdArgs.push_back("-L@LOCALBASE@/lib");
++
+   if (Args.hasArg(options::OPT_static)) {
+     CmdArgs.push_back("-Bstatic");
+     CmdArgs.push_back("-dn");
+   } else {
+     if (!Args.hasArg(options::OPT_r) && Args.hasArg(options::OPT_shared))
+       CmdArgs.push_back("-shared");
++      CmdArgs.push_back("-R@RAVEN_GCC@");
++      CmdArgs.push_back("-R@LOCALBASE@/lib");
+ 
+     // libpthread has been folded into libc since Solaris 10, no need to do
+     // anything for pthreads. Claim argument to avoid warning.
+@@ -407,21 +412,7 @@ void Solaris::AddClangSystemIncludeArgs(
+ void Solaris::addLibStdCxxIncludePaths(
+     const llvm::opt::ArgList &DriverArgs,
+     llvm::opt::ArgStringList &CC1Args) const {
+-  // We need a detected GCC installation on Solaris (similar to Linux)
+-  // to provide libstdc++'s headers.
+-  if (!GCCInstallation.isValid())
+-    return;
+-
+-  // By default, look for the C++ headers in an include directory adjacent to
+-  // the lib directory of the GCC installation.
+-  // On Solaris this usually looks like /usr/gcc/X.Y/include/c++/X.Y.Z
+-  StringRef LibDir = GCCInstallation.getParentLibPath();
+-  StringRef TripleStr = GCCInstallation.getTriple().str();
+-  const Multilib &Multilib = GCCInstallation.getMultilib();
+-  const GCCVersion &Version = GCCInstallation.getVersion();
+-
+-  // The primary search for libstdc++ supports multiarch variants.
+-  addLibStdCXXIncludePaths(LibDir.str() + "/../include/c++/" + Version.Text,
+-                           TripleStr, Multilib.includeSuffix(), DriverArgs,
+-                           CC1Args);
++  addSystemInclude(DriverArgs, CC1Args, "@RAVEN_GXX_HEADERS_DIR@");
++  addSystemInclude(DriverArgs, CC1Args, "@RAVEN_GXX_HEADERS_DIR@/backward");
++  addSystemInclude(DriverArgs, CC1Args, "@RAVEN_GXX_HEADERS_DIR@/@RAVEN_TRIPLE@");
+ }
 
 
 [FILE:597:patches/patch-lib_Frontend_InitPreprocessor.cpp]

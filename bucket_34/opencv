@@ -595,6 +595,23 @@ lib/
  #    define ITT_OS ITT_OS_OPENBSD
 
 
+[FILE:460:patches/patch-3rdparty_mlas_CMakeLists.txt]
+--- 3rdparty/mlas/CMakeLists.txt.orig	2026-11-05 11:18:05 UTC
++++ 3rdparty/mlas/CMakeLists.txt
+@@ -29,7 +29,11 @@ set(mlas_common_srcs
+ )
+ 
+ # Use the compiler's target on MSVC, including cross-compilation, not the host.
++if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
++  set(_mlas_processor amd64)
++else()
+ set(_mlas_processor "${CMAKE_SYSTEM_PROCESSOR}")
++endif()
+ if(MSVC AND MSVC_CXX_ARCHITECTURE_ID)
+   set(_mlas_processor "${MSVC_CXX_ARCHITECTURE_ID}")
+ endif()
+
+
 [FILE:554:patches/patch-CMakeLists.txt]
 --- CMakeLists.txt.orig	2026-11-05 11:18:05 UTC
 +++ CMakeLists.txt
@@ -631,6 +648,27 @@ lib/
      set(_saved_CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS}")
      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${_option}")
      ocv_check_compiler_flag(CXX "" HAVE_LINK_NO_UNDEFINED)
+
+
+[FILE:419:patches/patch-modules_core_include_opencv2_core_traits.hpp]
+--- modules/core/include/opencv2/core/traits.hpp.orig	2026-11-05 11:18:05 UTC
++++ modules/core/include/opencv2/core/traits.hpp
+@@ -171,6 +171,7 @@ public:
+          };
+ };
+ 
++#if !(defined(__sun) && defined(_CHAR_IS_SIGNED))
+ template<> class DataType<char>
+ {
+ public:
+@@ -185,6 +186,7 @@ public:
+            type         = CV_MAKETYPE(depth, channels)
+          };
+ };
++#endif
+ 
+ template<> class DataType<ushort>
+ {
 
 
 [FILE:574:patches/patch-modules_core_include_opencv2_core_utils_filesystem.private.hpp]
@@ -1028,6 +1066,20 @@ Avoid DS conflict on SunOS
  
  #undef FLANN_ARRAY_LEN
  #define FLANN_ARRAY_LEN(a) (sizeof(a)/sizeof(a[0]))
+
+
+[FILE:783:patches/patch-modules_imgproc_src_canny.cpp]
+--- modules/imgproc/src/canny.cpp.orig	2026-11-05 11:18:05 UTC
++++ modules/imgproc/src/canny.cpp
+@@ -463,7 +463,7 @@ public:
+ 
+                 for (; j <= src.cols - VTraits<v_int8>::vlanes(); j += VTraits<v_int8>::vlanes())
+                 {
+-                    v_store_aligned((signed char*)(_pmap + j), v_one);
++                    v_store_aligned(reinterpret_cast<schar*>(_pmap + j), v_one);
+                     v_int8 v_cmp = v_pack(v_pack(v_gt(vx_load_aligned((const int *)(_mag_a + j)), v_low),
+                                                  v_gt(vx_load_aligned((const int *)(_mag_a + j + VTraits<v_int32>::vlanes())), v_low)),
+                                           v_pack(v_gt(vx_load_aligned((const int *)(_mag_a + j + 2 * VTraits<v_int32>::vlanes())), v_low),
 
 
 [FILE:758:patches/patch-modules_imgproc_src_resize.cpp]

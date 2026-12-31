@@ -111,6 +111,20 @@ expand_GNU()
     done
 }
 
+expand_CODEBERG()
+{
+    # pattern [element]/%ACCOUNT%/%PROJECT%/archive/%HASH|TAG%.tar.gz?dummy=/
+    local SUBDIR="${1##CODEBERG/}"
+    case ${SUBDIR} in
+        *:) return 1 ;;
+    esac
+    set -f
+    IFS=:
+    set -- ${SUBDIR}
+    [ "$#" -ge 3 ] && [ -n "$1" ] && [ -n "$2" ] && [ -n "$3" ] || return 1
+    printf '%s\n' "https://codeberg.org/${1}/${2}/archive/${3}.tar.gz?dummy=/"
+}
+
 expand_GITHUB()
 (
     # pattern [element]/%ACCOUNT%/%PROJECT%/tar.gz/%HASH|TAG%?dummy=/
@@ -578,6 +592,7 @@ process_site()
 	APACHE_COMMONS_SOURCE/*)   expand_APACHE_COMMONS_SOURCE "${1}" ;;
 	APACHE_HTTPD/*)            expand_APACHE_HTTPD "${1}" ;;
 	APACHE_JAKARTA/*)          expand_APACHE_JAKARTA "${1}" ;;
+	CODEBERG/*)                expand_CODEBERG "${1}" ;;
 	CPAN/*)                    expand_CPAN "${1}" ;;
 	CRAN/*)                    expand_CRAN "${1}" ;;
 	CRATES/*)                  expand_CRATES "${1}" ;;

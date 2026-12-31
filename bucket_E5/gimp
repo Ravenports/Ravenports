@@ -109,6 +109,8 @@ MESON_ARGS=		-Daa=enabled
 SOVERSION=		0.206.2
 PLIST_SUB=		BINVER=3.2
 
+VAR_OPSYS[sunos]=	LDFLAGS=-lsocket
+
 [LINUX].DESCRIPTION=			Build variations for Linux
 [LINUX].BUILDRUN_DEPENDS_ON=		libgudev:primary:std
 [LINUX].BUILD_DEPENDS_ON=		libgudev:dev:std
@@ -6232,6 +6234,39 @@ share/locale/zh_TW/LC_MESSAGES/
  gimp30.mo
 
 
+[FILE:274:patches/patch-app-tools_meson.build]
+--- app-tools/meson.build.orig	2026-11-02 18:02:54 UTC
++++ app-tools/meson.build
+@@ -16,8 +16,8 @@ gimp_debug_tool = executable('gimp-debug
+     gexiv2,
+   ],
+   link_with: [
+-    libapp,
+     libappwidgets,
++    libapp,
+     libgimpbase,
+   ],
+   win_subsystem: 'windows',
+
+
+[FILE:360:patches/patch-app_meson.build]
+--- app/meson.build.orig	2026-11-02 18:02:54 UTC
++++ app/meson.build
+@@ -92,6 +92,12 @@ gimpconsole_deps = [
+   rpc,
+ ]
+ 
++if host_os == 'sunos' and meson.get_compiler('cpp').get_linker_id() == 'ld.solaris'
++  gimpconsole_deps += [declare_dependency(
++    link_args: ['-Wl,-z,rescan-now'],
++  )]
++endif
++
+ console_libapps = [
+     libappcore,
+     libappfile,
+
+
 [FILE:269:patches/patch-app_plug-in_meson.build]
 --- app/plug-in/meson.build.orig	2026-11-02 18:02:54 UTC
 +++ app/plug-in/meson.build
@@ -6264,6 +6299,31 @@ share/locale/zh_TW/LC_MESSAGES/
    ],
    sources: [
      pdbgen
+
+
+[FILE:544:patches/patch-libgimpbase_gimputils.c]
+--- libgimpbase/gimputils.c.orig	2026-11-02 18:02:54 UTC
++++ libgimpbase/gimputils.c
+@@ -61,6 +61,10 @@
+ #include <sys/thr.h>
+ #endif
+ 
++#if defined(__sun)
++#include <thread.h>
++#endif
++
+ #endif /* G_OS_WIN32 */
+ 
+ #include "gimpbasetypes.h"
+@@ -1294,6 +1298,8 @@ gimp_stack_trace_print (const gchar   *p
+   DWORD    tid = GetCurrentThreadId ();
+ #elif defined(SYS_gettid)
+   long     tid = syscall (SYS_gettid);
++#elif defined(__sun)
++  long     tid = (long) thr_self ();
+ #elif defined(HAVE_THR_SELF)
+   long     tid = 0;
+   thr_self (&tid);
 
 
 [FILE:1670:patches/patch-meson.build]

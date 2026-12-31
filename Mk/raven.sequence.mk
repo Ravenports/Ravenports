@@ -49,6 +49,7 @@ _EXTRACT_SEQ=		100:extract-message \
 			575:shift-wrksrc \
 			576:github-relocation \
 			577:crate-relocation \
+			578:codeberg-relocation \
 			600:apply-slist \
 			625:extract-licenses \
 			650:compile-package-desc \

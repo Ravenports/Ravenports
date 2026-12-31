@@ -48,6 +48,7 @@ FPC_EQUIVALENT=		graphics/art
 
 CMAKE_ARGS=		-DENABLE_OCIO:BOOL=OFF
 			-DENABLE_MIMALLOC:BOOL=OFF
+VAR_OPSYS[sunos]=	LDFLAGS=-lsocket
 
 post-install:
 	${RMDIR} ${STAGEDIR}${PREFIX}/share/ART/ctlscripts
@@ -880,6 +881,28 @@ share/man/man1/ART.1
  }
 
 
+[FILE:648:patches/patch-src_engine_ipexposure.cc]
+--- src/engine/ipexposure.cc.orig	2026-12-12 08:23:50 UTC
++++ src/engine/ipexposure.cc
+@@ -20,6 +20,7 @@
+ // extracted and datapted from ImProcFunctions::rgbProc (improcfun.cc) of
+ // RawTherapee
+ 
++#include <cmath>
+ #include "color.h"
+ #include "curves.h"
+ #include "improcfun.h"
+@@ -48,7 +49,7 @@ void ImProcFunctions::expcomp(Imagefloat
+ 
+     img->setMode(Imagefloat::Mode::RGB, multiThread);
+ 
+-    const float exp_scale = pow(2.f, expparams->expcomp);
++    const float exp_scale = static_cast<float>(std::exp2(expparams->expcomp));
+     const float black = expparams->black * 2000.f;
+ #ifdef ART_SIMD
+     vfloat exp_scalev = F2V(exp_scale);
+
+
 [FILE:501:patches/patch-src_engine_iptransform.cc]
 --- src/engine/iptransform.cc.orig	2026-12-12 08:23:50 UTC
 +++ src/engine/iptransform.cc
@@ -892,6 +915,36 @@ share/man/man1/ART.1
      b = 1.0 + vignetting.radius * 7.0 / 100.0;
      mul = (1.0 - v) / tanh(b);
  }
+
+
+[FILE:760:patches/patch-src_engine_remote_unix__socket.cc]
+--- src/engine/remote/unix_socket.cc.orig	2026-12-12 08:23:50 UTC
++++ src/engine/remote/unix_socket.cc
+@@ -30,6 +30,9 @@
+ #include <sys/types.h>
+ #include <sys/un.h>
+ #include <unistd.h>
++#if defined(__sun)
++#include <ucred.h>
++#endif
+ 
+ namespace art { namespace engine { namespace remote { namespace ipc {
+ 
+@@ -161,6 +164,14 @@ bool peer_is_self(int fd)
+     socklen_t len = sizeof(cr);
+     return getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &cr, &len) == 0 &&
+            cr.uid == geteuid();
++#elif defined(__sun)
++    ucred_t *cred = nullptr;
++    if (getpeerucred(fd, &cred) != 0) {
++        return false;
++    }
++    const bool same_user = ucred_geteuid(cred) == geteuid();
++    ucred_free(cred);
++    return same_user;
+ #else
+     uid_t u;
+     gid_t g;
 
 
 [FILE:904:patches/patch-src_gui_cropwindow.cc]
@@ -977,4 +1030,18 @@ share/man/man1/ART.1
  }
  
  void ThresholdSelector::set_tooltip_markup(const Glib::ustring &markup)
+
+
+[FILE:475:patches/patch-src_libart_CMakeLists.txt]
+--- src/libart/CMakeLists.txt.orig	2026-12-12 08:23:50 UTC
++++ src/libart/CMakeLists.txt
+@@ -36,7 +36,7 @@ target_compile_definitions(art-lib PRIVA
+ if(APPLE)
+     target_link_options(art-lib PRIVATE
+         "LINKER:-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/art.exports")
+-elseif(UNIX)
++elseif(UNIX AND NOT CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+     target_link_options(art-lib PRIVATE
+         "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/art.map")
+ endif()
 
