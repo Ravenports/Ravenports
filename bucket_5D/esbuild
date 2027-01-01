@@ -20,21 +20,13 @@ SPKGS[std]=		single
 OPTIONS_AVAILABLE=	none
 OPTIONS_STANDARD=	none
 
-BUILD_DEPENDS=		golang:single:std
+USES=			go:modules
 
 LICENSE=		MIT:single
 LICENSE_FILE=		MIT:{{WRKSRC}}/LICENSE.md
 LICENSE_SCHEME=		solo
 
 FPC_EQUIVALENT=		devel/esbuild
-
-do-build:
-	cd ${WRKSRC} && \
-		${SETENV} CGO_ENABLED=0 \
-		go build -ldflags="-s -w" -trimpath -mod=vendor -modcacherw ./cmd/esbuild
-
-do-install:
-	${INSTALL_PROGRAM} ${WRKSRC}/esbuild ${STAGEDIR}${PREFIX}/bin
 
 [FILE:357:descriptions/desc.single]
 esbuild is an extremely fast bundler for the web.
@@ -64,4 +56,8 @@ go: downloading golang.org/x/sys v0.0.0-20220715151400-c0bba94af5f8
 # golang.org/x/sys v0.0.0-20220715151400-c0bba94af5f8
 golang.org/x/sys/internal/unsafeheader
 golang.org/x/sys/unix
+
+
+[FILE:33:files/special.mk]
+GO_TARGET=	./cmd/esbuild:esbuild
 

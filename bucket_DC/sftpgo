@@ -19,13 +19,11 @@ SPKGS[std]=		set
 OPTIONS_AVAILABLE=	none
 OPTIONS_STANDARD=	none
 
-BUILD_DEPENDS=		golang:single:std
-
 USERS=			sftpgo
 GROUPS=			sftpgo
 USERGROUP_SPKG=		primary
 
-USES=			cpe
+USES=			cpe go:modules
 
 EXTRACT_DIRTY=		1
 
@@ -41,21 +39,9 @@ LICENSE_SCHEME=		dual
 CPE_VENDOR=		sftpgo_project
 FPC_EQUIVALENT=		ftp/sftpgo
 
-MAKE_ENV=		GOPROXY=off
-			GOFLAGS="-trimpath -mod=vendor -modcacherw"
-			GO_NO_VENDOR_CHECKS=1
-			GOMAXPROCS={{MAKE_JOBS_NUMBER}}
-			GO_WRKSRC={{WRKSRC}}
-			GOBIN={{WRKDIR}}/bin
-			GO111MODULE=on
-
 RC_SUBR=		sftpgo:primary
 
 MOUNT_PROCFS=		yes
-
-do-build:
-	(cd ${WRKSRC} && ${SETENVI} ${MAKE_ENV} \
-		go build -buildmode=exe -v -o ${WRKDIR}/bin/sftpgo)
 
 post-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/share/sftpgo
@@ -87,9 +73,6 @@ pre-configure:
 		s|"static"|"${PREFIX}/share/sftpgo/static"|; \
 		s|"sftpgo.db"|"/var/db/sftpgo/sftpgo.db"|' \
 		${WRKSRC}/sftpgo.json
-
-do-install:
-	${INSTALL_PROGRAM} ${WRKDIR}/bin/sftpgo ${STAGEDIR}${PREFIX}/bin
 
 [FILE:272:descriptions/desc.primary]
 Fully featured and highly configurable SFTP server with optional FTP/S and
