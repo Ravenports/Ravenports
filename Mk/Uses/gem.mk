@@ -3,9 +3,9 @@
 # Feature:	gem
 # Usage:	USES=gem
 # Valid ARGS:	skiplist (Don't generate package list automatically)
-#               v33      (requires Ruby 3.3)
 #               v34      (requires Ruby 3.4)
 #               v40      (requires Ruby 4.0)
+#               v41      (requires Ruby 4.1)
 
 .if !defined(_INCLUDE_USES_GEM_MK)
 _INCLUDE_USES_GEM_MK=	yes
@@ -16,18 +16,18 @@ _INCLUDE_USES_GEM_MK=	yes
 # BUILDRUN_DEPENDS+=	ruby-rubygems:single:v(33,34,40)
 # -----------------------------------------------
 
-.  if ${gem_ARGS} == "v40"
-GEMS_BASE_DIR=	lib/ruby/gems/4.0
-RUBYGEMBIN=	${LOCALBASE}/bin/gem40
-USING_RUBY=	4.0
+.  if ${gem_ARGS} == "v41"
+GEMS_BASE_DIR=	lib/ruby/gems/4.1
+RUBYGEMBIN=	${LOCALBASE}/bin/gem41
+USING_RUBY=	4.1
 .  elif ${gem_ARGS} == "v34"
 GEMS_BASE_DIR=	lib/ruby/gems/3.4
 RUBYGEMBIN=	${LOCALBASE}/bin/gem34
 USING_RUBY=	3.4
 .  else
-GEMS_BASE_DIR=	lib/ruby/gems/3.3
+GEMS_BASE_DIR=	lib/ruby/gems/4.0
 RUBYGEMBIN=	${LOCALBASE}/bin/gem33
-USING_RUBY=	3.3
+USING_RUBY=	4.0
 .  endif
 
 INSTALL_REQ_TOOLCHAIN=	yes

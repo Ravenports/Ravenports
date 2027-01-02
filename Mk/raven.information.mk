@@ -212,6 +212,7 @@ LATEST_JQUERY=			3.6.0
 PECL_YAML=			2.3.0
 LINUX_UTILS_VERSION=		2.42.4
 VULKAN_VERSION=			1.4.372
+VULKAN_SDK_VERSION=		1.4.370.0
 
 # ------------------------------------------------------------------------
 # Gnatcross options
