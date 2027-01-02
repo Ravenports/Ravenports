@@ -136,3 +136,20 @@ Python 3.7. The behaviour in those earlier versions is:
 [FILE:111:distinfo]
 fc52c2e59c571e48a02dea02f6e9f28cc4e0a07eac92d007789a02da817e0772       444607 python-src/regex-2027.1.1.tar.gz
 
+
+[FILE:420:patches/patch-src___regex.c]
+--- src/_regex.c.orig	2027-01-01 18:12:14 UTC
++++ src/_regex.c
+@@ -2304,7 +2304,11 @@ Py_LOCAL_INLINE(void) safe_dealloc(RE_St
+ Py_LOCAL_INLINE(int64_t) now_ns(void) {
+     struct timespec ts;
+ 
++#if defined(__DragonFly__)
++    if (clock_gettime(CLOCK_REALTIME, &ts) == -1)
++#else
+     if (timespec_get(&ts, TIME_UTC) == 0)
++#endif
+         return 0;
+ 
+     return (int64_t)ts.tv_sec * NS_PER_SEC + (int64_t)ts.tv_nsec;
+
