@@ -13,7 +13,7 @@ _INCLUDE_USES_GEM_MK=	yes
 # -----------------------------------------------
 # Incorporated in ravenadm
 # -----------------------------------------------
-# BUILDRUN_DEPENDS+=	ruby-rubygems:single:v(33,34,40)
+# BUILDRUN_DEPENDS+=	ruby-rubygems:single:v(34,40,41)
 # -----------------------------------------------
 
 .  if ${gem_ARGS} == "v41"
@@ -26,7 +26,7 @@ RUBYGEMBIN=	${LOCALBASE}/bin/gem34
 USING_RUBY=	3.4
 .  else
 GEMS_BASE_DIR=	lib/ruby/gems/4.0
-RUBYGEMBIN=	${LOCALBASE}/bin/gem33
+RUBYGEMBIN=	${LOCALBASE}/bin/gem40
 USING_RUBY=	4.0
 .  endif
 
